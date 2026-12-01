@@ -691,6 +691,18 @@
           <button type="button" onclick="preencherMonitor2PorFicha()" class="w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-[#c8105a] to-[#9e0b46] hover:opacity-95 transition cursor-pointer">
             Preencher Campos Automaticamente
           </button>
+
+          <div id="multiUsuarioBox2" class="hidden pt-2 border-t border-dashed border-slate-300 flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-amber-700">Escolher Usuário (<span id="multiUsuarioCount2">0</span>)</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="selecionarTodosUsuariosDaLista2()" class="text-sky-600 font-semibold hover:underline cursor-pointer">Todos</button>
+                <span class="text-slate-300">|</span>
+                <button type="button" onclick="selecionarUsuarioDaLista2('')" class="text-slate-500 hover:underline cursor-pointer">Deixar sem</button>
+              </div>
+            </div>
+            <div id="multiUsuarioList2" class="flex flex-wrap gap-1.5"></div>
+          </div>
         </div>
 
         <div class="terminal-form-box p-4 flex flex-col gap-3 text-xs">
@@ -775,16 +787,6 @@
               <input type="text" data-m2field="celular" class="term-input" />
             </div>
           </div>
-
-          <div>
-            <span class="text-[11px] text-slate-400">DETALHES DA SIMULAÇÃO:</span>
-            <input type="text" data-m2field="detalhesSimulacao" class="term-input" />
-          </div>
-        </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
-          <span class="text-xs font-semibold text-slate-700">Imagem Base do Monitor 2:</span>
-          <span id="monitor2BgStatus" class="text-[11px] text-slate-500">Carregando imagem base...</span>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -817,9 +819,6 @@
           <div class="viewer-topbar px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
               <span class="bg-slate-800 px-2.5 py-1 rounded font-mono text-slate-200">Visualização 1 de 1</span>
-              <button type="button" id="btnToggleDetalhes2" onclick="toggleDetalhesSimulacao2()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs cursor-pointer">
-                ▾ Detalhes
-              </button>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" id="btnResetCorners2" onclick="resetDefaultCorners2()" class="hidden px-2.5 py-1 rounded bg-amber-600/30 text-amber-300 border border-amber-500/40 text-xs cursor-pointer">
@@ -1601,7 +1600,7 @@
 
               <div class="font-bold text-[11px] mb-1">Dinâmica do fato</div>
               <div class="border-t-2 border-black mb-2"></div>
-              <div id="pvBouDinamica" class="text-[11px] mb-5">ACESSO INDEVIDO (INVASÃO) APP BRADESCO, ACESSO INDEVIDO À CONTA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO</div>
+              <div id="pvBouDinamica" class="text-[11px] mb-5">ACESSO INDEVIDO À CONTA BRADESCO, ACESSO NÃO AUTORIZADO E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO</div>
 
               <div class="font-bold text-[11px] mb-1">PROCEDIMENTO DE CANCELAMENTO IMEDIATO ATRAVÉS DE VALIDAÇÃO BIOMETRIA FACIAL</div>
               <div class="border-t-2 border-black mb-6"></div>
@@ -1949,6 +1948,7 @@
     let isCalibrating = false;
     let draggingCornerIdx = -1;
     let currentUsuariosLista = [];
+    let currentUsuariosLista2 = [];
     let sampledTextColor = '#9dc5eb';
 
     const outputCanvas = document.getElementById('outputCanvas');
@@ -2917,18 +2917,12 @@
       showToast('Posição padrão restaurada!');
     }
 
-    function updateMonitor2BgStatusUI(text) {
-      const el = document.getElementById('monitor2BgStatus');
-      if (el) el.textContent = text;
-    }
-
-    function applyMonitor2BgImage(src, labelText = 'Imagem carregada') {
+    function applyMonitor2BgImage(src) {
       return new Promise(resolve => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
           monitor2BgImage = img;
-          updateMonitor2BgStatusUI(labelText);
           renderMonitor2Scene();
           resolve(true);
         };
@@ -2950,16 +2944,8 @@
         window.ASSET_BASE + 'monitor2.png'
       ];
       for (const path of candidates) {
-        if (await applyMonitor2BgImage(path, `Imagem base ativa: ${path}`)) return;
+        if (await applyMonitor2BgImage(path)) return;
       }
-      updateMonitor2BgStatusUI('Nenhuma imagem encontrada na pasta.');
-      renderMonitor2Scene();
-    }
-
-    function toggleDetalhesSimulacao2() {
-      m2DetalhesAberto = !m2DetalhesAberto;
-      const btn = document.getElementById('btnToggleDetalhes2');
-      if (btn) btn.textContent = m2DetalhesAberto ? '▴ Detalhes' : '▾ Detalhes';
       renderMonitor2Scene();
     }
 
@@ -2991,6 +2977,59 @@
     function limparFichaMonitor2() {
       const el = document.getElementById('fichaMonitor2Input');
       if (el) el.value = '';
+      renderMultiUsuarioSelector2([]);
+    }
+
+    function renderMultiUsuarioSelector2(lista) {
+      const box = document.getElementById('multiUsuarioBox2');
+      const listEl = document.getElementById('multiUsuarioList2');
+      const countEl = document.getElementById('multiUsuarioCount2');
+      if (!box || !listEl || !countEl) return;
+
+      if (!Array.isArray(lista) || lista.length < 2) {
+        currentUsuariosLista2 = [];
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      currentUsuariosLista2 = lista.map(u => String(u).trim().toUpperCase()).filter(Boolean);
+      countEl.textContent = currentUsuariosLista2.length;
+      listEl.innerHTML = '';
+
+      const selectedList = String(m2State.usuario || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      currentUsuariosLista2.forEach(usr => {
+        const active = selectedList.includes(usr);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = usr;
+        btn.className = active
+          ? 'px-2 py-1 rounded text-[11px] font-bold bg-[#c8105a] text-white cursor-pointer'
+          : 'px-2 py-1 rounded text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer';
+        btn.onclick = () => selecionarUsuarioDaLista2(usr);
+        listEl.appendChild(btn);
+      });
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+    }
+
+    function selecionarUsuarioDaLista2(usr) {
+      m2State.usuario = usr ? String(usr).trim().toUpperCase() : '';
+      saveMonitor2State();
+      syncMonitor2Form();
+      renderMonitor2Scene();
+      renderMultiUsuarioSelector2(currentUsuariosLista2);
+    }
+
+    function selecionarTodosUsuariosDaLista2() {
+      if (!currentUsuariosLista2.length) return;
+      m2State.usuario = currentUsuariosLista2.join(', ');
+      saveMonitor2State();
+      syncMonitor2Form();
+      renderMonitor2Scene();
+      renderMultiUsuarioSelector2(currentUsuariosLista2);
     }
 
     async function preencherMonitor2PorFicha() {
@@ -3014,6 +3053,7 @@
       saveMonitor2State();
       syncMonitor2Form();
       renderMonitor2Scene();
+      renderMultiUsuarioSelector2(d.usuarios);
       showToast('Ficha aplicada ao Monitor PJ 2!');
     }
 
@@ -3686,6 +3726,15 @@
       return m ? m[0] : '';
     }
 
+    function finalizarValorMoeda(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      const n = parseInt(digits, 10);
+      if (!isFinite(n)) return '';
+      const txt = (n / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `R$ ${txt}`;
+    }
+
     function autoCompletarCampoM2(el, extrair, montar) {
       const caret = (el.selectionStart === null || el.selectionStart === undefined) ? el.value.length : el.selectionStart;
       const digitosAntes = (el.value.slice(0, caret).match(/\d/g) || []).length;
@@ -3727,6 +3776,15 @@
         });
       }
 
+      if (campo === 'valorPreAprovado') {
+        el.addEventListener('blur', () => {
+          el.value = finalizarValorMoeda(el.value);
+          m2State.valorPreAprovado = el.value;
+          saveMonitor2State();
+          renderMonitor2Scene();
+        });
+      }
+
       const handler = () => {
         const f = el.getAttribute('data-m2field');
         if (f === 'bannerTipo') {
@@ -3737,10 +3795,13 @@
           autoCompletarCampoM2(el, extrairNumeroPrazo, n => n ? `${n} ${n === '1' ? 'mês' : 'meses'}` : '');
         } else if (f === 'taxaJuros') {
           autoCompletarCampoM2(el, extrairNumeroTaxa, n => n ? `${n}% a.m.` : '');
+        } else if (f === 'valorPreAprovado') {
+          el.value = el.value.replace(/\D/g, '');
         }
         m2State[f] = el.value;
         saveMonitor2State();
         renderMonitor2Scene();
+        if (f === 'usuario') renderMultiUsuarioSelector2(currentUsuariosLista2);
       };
       el.addEventListener('input', handler);
       el.addEventListener('change', handler);
@@ -4072,9 +4133,32 @@
 
     const ESTADOS_BOU = {
       AC: { nome: "Acre", governo: "GOVERNO DO ESTADO DO ACRE", policia: "POLÍCIA CIVIL DO ESTADO DO ACRE", endereco: "Rua Quintino Bocaiúva, 1490 - Bosque, Rio Branco - AC", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "ANDRE RELVA SANTANA GANANÇA", investigador_cargo: "Investigador Policial - 112.045-1" },
-      SP: { nome: "São Paulo", governo: "GOVERNO DO ESTADO DE SÃO PAULO", policia: "POLÍCIA CIVIL DO ESTADO DE SÃO PAULO", endereco: "Av. São Luís, 99 - República, São Paulo - SP", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "RENATO APARECIDO SILVA", investigador_cargo: "Investigador Policial - 812.345-6" },
+      AL: { nome: "Alagoas", governo: "GOVERNO DO ESTADO DE ALAGOAS", policia: "POLÍCIA CIVIL DO ESTADO DE ALAGOAS", endereco: "Av. Des. Alfredo Gontijo, 1500 - Farol, Maceió - AL", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "RAFAEL MEDEIROS DUARTE", investigador_cargo: "Investigador Policial - 205.318-2" },
+      AP: { nome: "Amapá", governo: "GOVERNO DO ESTADO DO AMAPÁ", policia: "POLÍCIA CIVIL DO ESTADO DO AMAPÁ", endereco: "Av. FAB, 1000 - Centro, Macapá - AP", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "DANIEL COSTA VERÇOSA", investigador_cargo: "Investigador Policial - 176.902-5" },
+      AM: { nome: "Amazonas", governo: "GOVERNO DO ESTADO DO AMAZONAS", policia: "POLÍCIA CIVIL DO ESTADO DO AMAZONAS", endereco: "Av. Torquato Tapajós, 1200 - Centro, Manaus - AM", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "FULVIO BARROSO NUNES", investigador_cargo: "Investigador Policial - 134.771-8" },
+      BA: { nome: "Bahia", governo: "GOVERNO DO ESTADO DA BAHIA", policia: "POLÍCIA CIVIL DO ESTADO DA BAHIA", endereco: "Av. Cardeal da Silva, 1000 - Dois de Julho, Salvador - BA", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "PATRÍCIA ANDRADE LIMA", investigador_cargo: "Investigador Policial - 241.006-3" },
+      CE: { nome: "Ceará", governo: "GOVERNO DO ESTADO DO CEARÁ", policia: "POLÍCIA CIVIL DO ESTADO DO CEARÁ", endereco: "Av. Bezerra de Menezes, 2200 - Jacarecanga, Fortaleza - CE", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "EDUARDO TAVARES BRAGA", investigador_cargo: "Investigador Policial - 198.442-0" },
+      DF: { nome: "Distrito Federal", governo: "GOVERNO DO DISTRITO FEDERAL", policia: "POLÍCIA CIVIL DO DISTRITO FEDERAL", endereco: "SBN Quadra 1, Bloco A, Sala 205 - Brasília - DF", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "MARCELO AQUINO REZENDE", investigador_cargo: "Investigador Policial - 157.229-4" },
+      ES: { nome: "Espírito Santo", governo: "GOVERNO DO ESTADO DO ESPÍRITO SANTO", policia: "POLÍCIA CIVIL DO ESTADO DO ESPÍRITO SANTO", endereco: "Av. Nossa Senhora da Penitência, 1000 - Praia do Canto, Vitória - ES", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "LARISSA MONTEIRO PAES", investigador_cargo: "Investigador Policial - 213.650-7" },
+      GO: { nome: "Goiás", governo: "GOVERNO DO ESTADO DE GOIÁS", policia: "POLÍCIA CIVIL DO ESTADO DE GOIÁS", endereco: "Av. T-9, 1500 - Setor Central, Goiânia - GO", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "FELIPE MACHADO CUNHA", investigador_cargo: "Investigador Policial - 189.335-6" },
+      MA: { nome: "Maranhão", governo: "GOVERNO DO ESTADO DO MARANHÃO", policia: "POLÍCIA CIVIL DO ESTADO DO MARANHÃO", endereco: "Av. Colares Moreira, 1500 - Centro, São Luís - MA", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "RENAN SOUSA PINHEIRO", investigador_cargo: "Investigador Policial - 166.814-9" },
+      MT: { nome: "Mato Grosso", governo: "GOVERNO DO ESTADO DE MATO GROSSO", policia: "POLÍCIA CIVIL DO ESTADO DE MATO GROSSO", endereco: "Av. Historiador Rubens de Mendonça, 1800 - Jardim Aclimação, Cuiabá - MT", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "OTÁVIO LEMOS FARIAS", investigador_cargo: "Investigador Policial - 145.097-2" },
+      MS: { nome: "Mato Grosso do Sul", governo: "GOVERNO DO ESTADO DE MATO GROSSO DO SUL", policia: "POLÍCIA CIVIL DO ESTADO DE MATO GROSSO DO SUL", endereco: "Av. Rio Brilhante, 1800 - Centro, Campo Grande - MS", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "CAMILA FERREIRA ROSA", investigador_cargo: "Investigador Policial - 227.561-1" },
+      MG: { nome: "Minas Gerais", governo: "GOVERNO DO ESTADO DE MINAS GERAIS", policia: "POLÍCIA CIVIL DO ESTADO DE MINAS GERAIS", endereco: "Av. Presidente Carlos Luz, 1275 - Caiçaras, Belo Horizonte - MG", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "GUSTAVO HENRIQUE CAMPOS REIS", investigador_cargo: "Investigador Policial - 789.012-4" },
+      PA: { nome: "Pará", governo: "GOVERNO DO ESTADO DO PARÁ", policia: "POLÍCIA CIVIL DO ESTADO DO PARÁ", endereco: "Av. Presidente Vargas, 1000 - Campina, Belém - PA", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "JOÃO VITOR MOURA SALES", investigador_cargo: "Investigador Policial - 171.283-0" },
+      PB: { nome: "Paraíba", governo: "GOVERNO DO ESTADO DA PARAÍBA", policia: "POLÍCIA CIVIL DO ESTADO DA PARAÍBA", endereco: "Av. Epitácio Pessoa, 2200 - Manaíra, João Pessoa - PB", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "AMANDA RIBEIRO GOMES", investigador_cargo: "Investigador Policial - 234.119-5" },
+      PR: { nome: "Paraná", governo: "GOVERNO DO ESTADO DO PARANÁ", policia: "POLÍCIA CIVIL DO ESTADO DO PARANÁ", endereco: "Av. Sete de Setembro, 4500 - Centro, Curitiba - PR", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "THIAGO BARBOSA VEIGA", investigador_cargo: "Investigador Policial - 192.740-8" },
+      PE: { nome: "Pernambuco", governo: "GOVERNO DO ESTADO DE PERNAMBUCO", policia: "POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO", endereco: "Av. Conde da Boa Vista, 1500 - Boa Vista, Recife - PE", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "JULIANA PEIXOTO LOPES", investigador_cargo: "Investigador Policial - 258.674-3" },
+      PI: { nome: "Piauí", governo: "GOVERNO DO ESTADO DO PIAUÍ", policia: "POLÍCIA CIVIL DO ESTADO DO PIAUÍ", endereco: "Av. Frei Serafim, 1800 - Centro, Teresina - PI", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "CARLOS EDUARDO TAVORA", investigador_cargo: "Investigador Policial - 153.906-7" },
       RJ: { nome: "Rio de Janeiro", governo: "GOVERNO DO ESTADO DO RIO DE JANEIRO", policia: "POLÍCIA CIVIL DO ESTADO DO RIO DE JANEIRO", endereco: "Rua da Relação, 42 - Centro, Rio de Janeiro - RJ", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "MARCELO ANDRADE TEIXEIRA", investigador_cargo: "Investigador Policial - 456.789-0" },
-      MG: { nome: "Minas Gerais", governo: "GOVERNO DO ESTADO DE MINAS GERAIS", policia: "POLÍCIA CIVIL DO ESTADO DE MINAS GERAIS", endereco: "Av. Presidente Carlos Luz, 1275 - Caiçaras, Belo Horizonte - MG", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "GUSTAVO HENRIQUE CAMPOS REIS", investigador_cargo: "Investigador Policial - 789.012-4" }
+      RN: { nome: "Rio Grande do Norte", governo: "GOVERNO DO ESTADO DO RIO GRANDE DO NORTE", policia: "POLÍCIA CIVIL DO ESTADO DO RIO GRANDE DO NORTE", endereco: "Av. Senador Salgado Filho, 1500 - Ponta Negra, Natal - RN", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "VINÍCIUS ALMEIDA FREITAS", investigador_cargo: "Investigador Policial - 209.558-4" },
+      RS: { nome: "Rio Grande do Sul", governo: "GOVERNO DO ESTADO DO RIO GRANDE DO SUL", policia: "POLÍCIA CIVIL DO ESTADO DO RIO GRANDE DO SUL", endereco: "Av. Borges de Medeiros, 1500 - Centro Histórico, Porto Alegre - RS", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "ROBERTO STEIN CORDEIRO", investigador_cargo: "Investigador Policial - 184.227-9" },
+      RO: { nome: "Rondônia", governo: "GOVERNO DO ESTADO DE RONDÔNIA", policia: "POLÍCIA CIVIL DO ESTADO DE RONDÔNIA", endereco: "Av. Jorge Teixeira, 1800 - Centro, Porto Velho - RO", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "NATALIA SIQUEIRA BRITO", investigador_cargo: "Investigador Policial - 162.401-6" },
+      RR: { nome: "Roraima", governo: "GOVERNO DO ESTADO DE RORAIMA", policia: "POLÍCIA CIVIL DO ESTADO DE RORAIMA", endereco: "Av. Ville Roy, 1000 - Centro, Boa Vista - RR", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "GABRIEL NASCIMENTO PONTES", investigador_cargo: "Investigador Policial - 147.365-2" },
+      SC: { nome: "Santa Catarina", governo: "GOVERNO DO ESTADO DE SANTA CATARINA", policia: "POLÍCIA CIVIL DO ESTADO DE SANTA CATARINA", endereco: "Av. Beira-Mar Norte, 1500 - Centro, Florianópolis - SC", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "HELENA DUARTE PACHECO", investigador_cargo: "Investigador Policial - 221.873-5" },
+      SP: { nome: "São Paulo", governo: "GOVERNO DO ESTADO DE SÃO PAULO", policia: "POLÍCIA CIVIL DO ESTADO DE SÃO PAULO", endereco: "Av. São Luís, 99 - República, São Paulo - SP", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "RENATO APARECIDO SILVA", investigador_cargo: "Investigador Policial - 812.345-6" },
+      SE: { nome: "Sergipe", governo: "GOVERNO DO ESTADO DE SERGIPE", policia: "POLÍCIA CIVIL DO ESTADO DE SERGIPE", endereco: "Av. Ivo Do Prado, 1000 - Centro, Aracaju - SE", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "MURILO CERQUEIRA VAS", investigador_cargo: "Investigador Policial - 178.650-1" },
+      TO: { nome: "Tocantins", governo: "GOVERNO DO ESTADO DO TOCANTINS", policia: "POLÍCIA CIVIL DO ESTADO DO TOCANTINS", endereco: "Quadra 104 Sul, Rua SO-7, 1500 - Plano Diretor Sul, Palmas - TO", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "ISABELA CRUZ MIRANDA", investigador_cargo: "Investigador Policial - 246.190-8" }
     };
 
     const BANCOS_BOU = {
@@ -4083,6 +4167,27 @@
       "Caixa Econômica Federal": "logo_caixa.png",
       "Banco do Brasil": "logo_bb.png",
       "Santander": "logo_santander.png",
+      "Banco Inter": "logo_inter.png",
+      "Banco Pan": "logo_pan.png",
+      "Banco Original": "logo_original.png",
+      "Sicredi": "logo_sicredi.png",
+      "Sicoob": "logo_sicoob.png",
+      "BTG Pactual": "logo_btg.png",
+      "C6 Bank": "logo_c6.png",
+      "Banco Safra": "logo_safra.png",
+      "BMG": "logo_bmg.png",
+      "Nubank": "logo_nubank.png",
+      "Neon": "logo_neon.png",
+      "BASA - Banco da Amazônia": "logo_basa.png",
+      "Banco do Nordeste": "logo_bnb.png",
+      "BRB": "logo_brb.png",
+      "Banrisul": "logo_banrisul.png",
+      "Banco AME": "logo_ame.png",
+      "PagBank": "logo_pagbank.png",
+      "PagSeguro": "logo_pagseguro.png",
+      "Mercado Pago": "logo_mercadopago.png",
+      "PicPay": "logo_picpay.png",
+      "XP Investimentos": "logo_xp.png",
       "Sem Logo": null
     };
 
@@ -4103,6 +4208,26 @@
           bancoSel.appendChild(opt);
         });
       }
+    }
+
+    const DINAMICA_OCORRENCIA_BOU = {
+      'Acesso Indevido à Conta': 'ACESSO INDEVIDO À CONTA {BANCO}, ACESSO NÃO AUTORIZADO E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO',
+      'Acesso Indevido ao Aplicativo': 'ACESSO INDEVIDO (INVASÃO) APP {BANCO}, ACESSO INDEVIDO À CONTA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO',
+      'Cancelamento de Empréstimo': 'CANCELAMENTO NÃO AUTORIZADO DE EMPRÉSTIMO NO {BANCO}, ALTERAÇÃO CADASTRAL E MOVIMENTAÇÃO FINANCEIRA SEM CONSENTIMENTO DA VÍTIMA',
+      'Dispositivo Clonado': 'DISPOSITIVO CLONADO COM ACESSO AO APP {BANCO}, OPERAÇÕES NÃO AUTORIZADAS E REMOÇÃO DO DISPOSITIVO VINCULADO À CONTA',
+      'Fraude na Agência': 'FRAUDE NA AGÊNCIA {BANCO}, ABERTURA DE CONTA E OPERAÇÕES NÃO AUTORIZADAS EM NOME DA VÍTIMA',
+      'Operações Não Autorizadas': 'OPERAÇÕES NÃO AUTORIZADAS NA CONTA {BANCO}, DÉBITOS E TRANSFERÊNCIAS EFETUADAS SEM CONSENTIMENTO DA VÍTIMA',
+      'Transferência Indevida': 'TRANSFERÊNCIA INDEVIDA DE VALORES DA CONTA {BANCO}, MOVIMENTAÇÃO FINANCEIRA NÃO AUTORIZADA PELO TITULAR'
+    };
+
+    function montarDinamicaBoletim(tipoOcorrencia, bancoNome) {
+      const tipo = String(tipoOcorrencia || '').trim();
+      const banco = (!bancoNome || bancoNome === 'Sem Logo') ? 'BANCO' : String(bancoNome).trim().toUpperCase();
+      const modelo = DINAMICA_OCORRENCIA_BOU[tipo];
+      const texto = modelo ? modelo
+        : (tipo ? `${tipo.toUpperCase()} NA CONTA {BANCO}` : 'OPERAÇÕES NÃO AUTORIZADAS NA CONTA {BANCO}')
+          + ', OPERAÇÕES NÃO AUTORIZADAS SEM CONSENTIMENTO DA VÍTIMA';
+      return texto.replace(/\{BANCO\}/g, banco).replace(/\s{2,}/g, ' ').trim();
     }
 
     function renderBoletimPreview() {
@@ -4126,12 +4251,27 @@
       document.getElementById('pvBouInvestigador').textContent = est.investigador;
       document.getElementById('pvBouInvestigadorCargo').textContent = est.investigador_cargo;
 
+      const elDinamica = document.getElementById('pvBouDinamica');
+      if (elDinamica) {
+        const tipoOcor = document.getElementById('bouTipoOcorrencia') ? document.getElementById('bouTipoOcorrencia').value : '';
+        elDinamica.textContent = montarDinamicaBoletim(tipoOcor, bancoNome);
+      }
+
       const imgPol = document.getElementById('pvBouLogoPolicia');
       const relPol = `assets/logo_estados/${uf}/logo_policia.png`;
       imgPol.style.display = 'block';
       imgPol.setAttribute('data-rel-path', relPol);
       imgPol.setAttribute('data-tried-raw', '0');
       imgPol.src = window.ASSET_BASE + relPol;
+
+      const imgAss = document.getElementById('pvBouAssinatura');
+      if (imgAss) {
+        const relAss = `assets/logo_estados/${uf}/assinatura.png`;
+        imgAss.style.display = 'block';
+        imgAss.setAttribute('data-rel-path', relAss);
+        imgAss.setAttribute('data-tried-raw', '0');
+        imgAss.src = window.ASSET_BASE + relAss;
+      }
 
       const imgBanco = document.getElementById('pvBouLogoBanco');
       if (logoArq) {
