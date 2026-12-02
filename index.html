@@ -2600,7 +2600,11 @@
 
       let temEmailVisivel = false;
       const addEmail = valor => {
-        const v = limpar(valor);
+        const bruto = limpar(valor);
+        if (!bruto || !bruto.includes('@')) return;
+        const mTok = bruto.match(/[^\s|;:,]+@[^\s|;:,]+/);
+        if (!mTok) return;
+        const v = mTok[0].replace(/[.,;:]+$/, '');
         const low = v.toLowerCase();
         if (!v || !v.includes('@')) return;
         if (['none', 'null', 'nan', '-', '--', 'n/a', 'na', 'não informado', 'nao informado'].includes(low)) return;
@@ -2631,14 +2635,14 @@
         const v = limpar(valor);
         if (!k || !v) return;
 
-        const temAg = /\bagencia\b/.test(k);
+        const temAg = /\bagencia\b/.test(k) || k === 'ag';
         const temCt = /\bconta\b/.test(k);
         if (temAg || temCt) {
           const mCtVal = v.match(/conta\s*[:\-]?\s*([0-9A-Za-z-]+)/i);
           const temPipe = v.includes('|');
           if (temAg) {
             let agVal = '';
-            if (temPipe) agVal = v.split('|')[0];
+            if (temPipe) agVal = (v.split('|')[0] || '').replace(/^\s*ag[êe]ncia\s*[:\-]?\s*/i, '');
             else if (mCtVal) agVal = v.replace(mCtVal[0], '');
             else agVal = v;
             agVal = agVal.split('/')[0].trim();
@@ -2646,9 +2650,9 @@
           }
           if (temCt || mCtVal || temPipe) {
             let ctVal = '';
-            if (temPipe) ctVal = v.split('|')[1] || '';
+            if (temPipe) ctVal = (v.split('|')[1] || '').replace(/^\s*conta\s*[:\-]?\s*/i, '');
             else if (mCtVal) ctVal = mCtVal[1];
-            else if (temCt) ctVal = v.split('/')[0];
+            else if (temCt) ctVal = (temAg && v.includes('/')) ? (v.split('/')[1] || '') : v.split('/')[0];
             ctVal = limpar(ctVal);
             if (ctVal && !out.conta) out.conta = ctVal;
           }
@@ -2697,43 +2701,59 @@
       };
 
       const bk = texto.match(/\[\s*([^|\]]+)\|([^\]]+)\]\s*-\s*\[\s*([^\]]+)\]\s*-\s*\[\s*([^\]]+)\]([\s\S]*)/);
-      if (bk) {
-        out.ag = limpar(bk[1]);
-        out.conta = limpar(bk[2]);
+      const mLinhaIni = texto.match(/^\W*(?:AG[ÊE]NCIA\s*\/\s*CONTA|RAZ[ÃA]O\s+SOCIAL|EMPRESA|CNPJ)\s*[:•]/im);
+      const idxBk = bk ? bk.index : -1;
+      const idxLinhaIni = mLinhaIni ? mLinhaIni.index : -1;
+
+      const aplicarBloco = () => {
+        if (!bk) return;
+        if (!out.ag) out.ag = limpar(bk[1]);
+        if (!out.conta) out.conta = limpar(bk[2]);
         setCnpj(bk[3]);
-        out.razao = limpar(bk[4]);
+        if (!out.razao) out.razao = limpar(bk[4]);
         (bk[5] || '').replace(/^\s*-\s*/, '')
           .split(/\||\n/)
           .forEach(seg => {
             const m = limpar(seg).match(/^(.+?)\s*[:•]\s*(.+)$/);
             if (m) aplicarPar(m[1], m[2]);
           });
-      } else {
+      };
+
+      const aplicarLinhas = () => {
         const linhas = texto.split('\n').map(l => l.trim()).filter(Boolean);
         const idxCol = linhas.findIndex(l =>
           (l.match(/\|/g) || []).length >= 6 && !l.includes(':') && !/^\[/.test(l)
         );
         if (idxCol >= 0) {
           const c = linhas[idxCol].split('|').map(x => x.trim());
-          if (c[0]) out.ag = c[0];
-          if (c[1]) out.conta = c[1];
+          if (c[0] && !out.ag) out.ag = c[0];
+          if (c[1] && !out.conta) out.conta = c[1];
           if (c[2]) setCnpj(c[2]);
-          if (c[3]) out.razao = c[3];
+          if (c[3] && !out.razao) out.razao = c[3];
           if (c[4]) setCpf(c[4]);
-          if (c[5]) out.nomeMaster = c[5];
+          if (c[5] && !out.nomeMaster) out.nomeMaster = c[5];
           if (c[6]) addTelefone(c[6], true);
           if (c[7]) addUsuario(c[7]);
         }
         linhas.forEach((linha, i) => {
           if (i === idxCol) return;
-          const mComb = linha.match(/^AG[ÊE]NCIA\s*\/\s*CONTA\s*[:•-]\s*(.+)$/i);
+          const mComb = linha.match(/^\W*AG[ÊE]NCIA\s*\/\s*CONTA\s*[:•-]\s*(.+)$/i);
           if (mComb) { aplicarPar('agencia/conta', mComb[1]); return; }
+          const mLin = limpar(linha).match(/^(.+?)\s*[:•]\s*(.+)$/);
+          if (mLin && /\bagencia\b/.test(normChave(mLin[1])) && mLin[2].includes('|')) {
+            aplicarPar(mLin[1], mLin[2]);
+            return;
+          }
           linha.split('|').forEach(seg => {
             const m = limpar(seg).match(/^(.+?)\s*[:•]\s*(.+)$/);
             if (m) aplicarPar(m[1], m[2]);
           });
         });
-      }
+      };
+
+      const blocoPrimeiro = idxBk >= 0 && (idxLinhaIni < 0 || idxBk <= idxLinhaIni);
+      if (blocoPrimeiro) { aplicarBloco(); aplicarLinhas(); }
+      else { aplicarLinhas(); aplicarBloco(); }
 
       if (!out.razao && out.nomeMaster) out.razao = out.nomeMaster;
       return out;
@@ -2758,10 +2778,11 @@
         targetState.usuario = d.usuarios[0];
       }
       if (d.telefone) targetState.celular = formatarTelefone(d.telefone);
-      if (d.email) targetState.email = d.email;
+      const emailFicha = String(d.email || '').trim();
+      targetState.email = emailFicha;
       if (d.situacao) targetState.situacao = d.situacao;
 
-      return isValidEmailValue(d.email);
+      return isValidEmailValue(emailFicha);
     }
 
     async function preencherMonitorPorFicha() {
