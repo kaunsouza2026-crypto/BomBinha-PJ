@@ -3296,8 +3296,10 @@
 
       const by = 372, bh = 114;
       drawRoundedRectCanvas(flatCtx2, bx, by, bw, bh, 9);
-      flatCtx2.strokeStyle = 'rgba(22, 163, 74, 0.92)';
-      flatCtx2.lineWidth = 2.6;
+      flatCtx2.fillStyle = 'rgba(214, 243, 221, 0.42)';
+      flatCtx2.fill();
+      flatCtx2.strokeStyle = 'rgba(46, 125, 50, 0.85)';
+      flatCtx2.lineWidth = 2.4;
       flatCtx2.stroke();
 
       flatCtx2.save();
@@ -4924,6 +4926,14 @@
         "Transferência Indevida": "TRANSFERÊNCIA INDEVIDA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO"
       };
       return `ACESSO INDEVIDO (INVASÃO)${bancoTexto} ${mapa[tipoOcorrencia] || "ACESSO INDEVIDO À CONTA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO"}`;
+    }
+
+    function atualizarNumeroBouAuto() {
+      if (window.bouNumeroAuto === false) return;
+      const input = document.getElementById('bouNumero');
+      if (input && !input.value.trim()) {
+        input.value = '025-06119/2026';
+      }
     }
 
     function renderBoletimPreview() {
