@@ -25,7 +25,18 @@
     function applyStaticAssetPaths() {
       Object.entries(window.STATIC_IMG_MAP).forEach(([id, relPath]) => {
         const el = document.getElementById(id);
-        if (el) el.src = window.ASSET_BASE + relPath;
+        if (!el) return;
+        el.crossOrigin = 'anonymous';
+        const prevOnError = el.onerror;
+        el.onerror = function() {
+          if (el.getAttribute('data-tried-raw') !== '1' && window.RAW_REPO_ASSETS) {
+            el.setAttribute('data-tried-raw', '1');
+            el.src = window.RAW_REPO_ASSETS + relPath;
+            return;
+          }
+          if (typeof prevOnError === 'function') prevOnError.call(el);
+        };
+        el.src = window.ASSET_BASE + relPath;
       });
     }
     window.applyStaticAssetPaths = applyStaticAssetPaths;
@@ -89,7 +100,29 @@
       background: #f8fafc;
       border: 1px solid transparent;
       border-radius: 12px;
-      transition: all 0.18s ease;
+      min-height: 52px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.25;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-sizing: border-box;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    nav[role="tablist"] .nav-tab-btn {
+      flex: 1 1 0;
+      min-width: 145px;
+    }
+
+    .nav-tab-btn span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
     }
 
     .nav-tab-btn:hover:not(.active) {
@@ -191,14 +224,14 @@
 
     .watermark-grid {
       position: absolute;
-      inset: -20px;
+      inset: 0;
       pointer-events: none;
-      opacity: 0.065;
+      opacity: 0.085;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 44px;
+      justify-content: space-around;
+      padding: 18px 0;
       z-index: 1;
       user-select: none;
     }
@@ -378,30 +411,30 @@
 
   <div class="max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
     <header class="top-tabs-bar p-2 flex flex-col xl:flex-row items-center justify-between gap-2">
-      <nav class="flex flex-wrap items-center justify-center gap-1.5 w-full xl:flex-1" role="tablist">
-        <button type="button" id="tabBtn-monitor" onclick="switchMainTab('monitor')" class="nav-tab-btn active flex-1 min-w-[125px] py-3 px-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+      <nav class="flex flex-wrap items-stretch justify-center gap-1.5 w-full xl:flex-1" role="tablist">
+        <button type="button" id="tabBtn-monitor" onclick="switchMainTab('monitor')" class="nav-tab-btn active font-semibold cursor-pointer">
           <span>🖥️ Monitor PJ</span>
         </button>
-        <button type="button" id="tabBtn-monitor2" onclick="switchMainTab('monitor2')" class="nav-tab-btn flex-1 min-w-[130px] py-3 px-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" id="tabBtn-monitor2" onclick="switchMainTab('monitor2')" class="nav-tab-btn font-semibold cursor-pointer">
           <span>🖥️ Monitor PJ 2</span>
         </button>
-        <button type="button" id="tabBtn-cadastral" onclick="switchMainTab('cadastral')" class="nav-tab-btn flex-1 min-w-[155px] py-3 px-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" id="tabBtn-cadastral" onclick="switchMainTab('cadastral')" class="nav-tab-btn font-semibold cursor-pointer">
           <span>📄 Atualização Cadastral</span>
         </button>
-        <button type="button" id="tabBtn-certificado" onclick="switchMainTab('certificado')" class="nav-tab-btn flex-1 min-w-[150px] py-3 px-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" id="tabBtn-certificado" onclick="switchMainTab('certificado')" class="nav-tab-btn font-semibold cursor-pointer">
           <span>🎖️ Certificado Digital</span>
         </button>
-        <button type="button" id="tabBtn-agendamento" onclick="switchMainTab('agendamento')" class="nav-tab-btn flex-1 min-w-[170px] py-3 px-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" id="tabBtn-agendamento" onclick="switchMainTab('agendamento')" class="nav-tab-btn font-semibold cursor-pointer">
           <span>🏦 Confirmação de Agendamento</span>
         </button>
-        <button type="button" id="tabBtn-boletim" onclick="switchMainTab('boletim')" class="nav-tab-btn flex-1 min-w-[125px] py-3 px-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" id="tabBtn-boletim" onclick="switchMainTab('boletim')" class="nav-tab-btn font-semibold cursor-pointer">
           <span>🛡️ Boletim</span>
         </button>
-        <button type="button" id="tabBtn-cnpj" onclick="switchMainTab('cnpj')" class="nav-tab-btn flex-1 min-w-[125px] py-3 px-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" id="tabBtn-cnpj" onclick="switchMainTab('cnpj')" class="nav-tab-btn font-semibold cursor-pointer">
           <span>🔍 Consulta CNPJ</span>
         </button>
       </nav>
-      <button type="button" id="btnThemeToggle" onclick="toggleThemeMode()" class="nav-tab-btn shrink-0 py-2.5 px-3.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200" title="Alternar entre tema claro e escuro">
+      <button type="button" id="btnThemeToggle" onclick="toggleThemeMode()" class="nav-tab-btn shrink-0 font-semibold cursor-pointer border border-slate-200" title="Alternar entre tema claro e escuro">
         <span id="themeToggleIcon">🌙</span>
         <span id="themeToggleLabel">Escuro</span>
       </button>
@@ -803,7 +836,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Visualização do Monitor 2</h2>
-            <p class="text-xs text-slate-500">Preview em tempo real do Monitor.</p>
+            <p class="text-xs text-slate-500">Preview em tempo real do Monitor (1767×890).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="copyMonitor2Text()" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
@@ -1010,9 +1043,9 @@
 
                 <p class="text-[#444444] mb-3.5 text-[11.5px] leading-[1.45]">Reforçamos que a não realização da atualização dentro do prazo estabelecido poderá acarretar restrições operacionais, incluindo limitações temporárias de acesso a determinados serviços bancários.</p>
                 <p class="text-[#444444] mb-3.5 text-[11.5px] leading-[1.45]">A atualização pode ser realizada diretamente pelo Bradesco Net Empresas, acessando o menu de Cadastro/Atualização Cadastral, ou mediante comparecimento à agência de relacionamento.</p>
-                <p class="text-[#444444] mb-8 text-[11.5px] leading-[1.45]">Em caso de dúvidas, recomenda-se entrar em contato com seu gerente de contas ou com a central de atendimento empresarial.</p>
+                <p class="text-[#444444] mb-7 text-[11.5px] leading-[1.45]">Em caso de dúvidas, recomenda-se entrar em contato com seu gerente de contas ou com a central de atendimento empresarial.</p>
 
-                <div class="flex items-center justify-center gap-10 pt-2">
+                <div class="flex items-center justify-center gap-10 mt-4 pt-3">
                   <div>
                     <img id="cadLogoRodapeImg" alt="FEBRABAN" class="h-14 w-auto max-w-[200px] object-contain" onerror="this.style.display='none'; document.getElementById('cadFallbackRodape').style.display='flex';" />
                     <div id="cadFallbackRodape" style="display:none;" class="items-center gap-2">
@@ -1364,7 +1397,7 @@
 
           <div class="p-4 sm:p-6 bg-[#525659] overflow-x-auto">
             <div id="agendamentoSheet" class="a4-sheet">
-              <div class="border border-slate-600 p-4">
+              <div class="relative z-10 border border-slate-600 p-4">
                 <div class="flex items-center gap-4 border-b border-slate-600 pb-4 mb-4">
                   <img id="agLogoImg" alt="Logo" class="w-16 h-16 object-contain" onerror="handleAgLogoFallback(this)" />
                   <div id="agFallbackBox" style="display:none;" class="w-16 h-16 border border-slate-400 flex-col overflow-hidden shrink-0">
@@ -1481,7 +1514,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Número do Registro (BOU):</label>
-            <input type="text" id="bouNumero" value="025-06119/2026" oninput="renderBoletimPreview()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#c8105a]" />
+            <input type="text" id="bouNumero" value="025-06119/2026" oninput="window.bouNumeroAuto = false; renderBoletimPreview()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-[#c8105a]" />
           </div>
         </div>
 
@@ -1542,8 +1575,9 @@
             <span class="text-slate-400">REGISTRO DE OCORRÊNCIA — A4</span>
           </div>
 
-          <div class="p-4 sm:p-6 bg-[#525659] overflow-x-auto flex flex-col gap-6">
-            <div class="a4-sheet text-black">
+          <div id="bouSheetsWrap" class="p-4 sm:p-6 bg-[#525659] overflow-x-auto flex flex-col gap-6">
+            <div id="bouSheet1" class="a4-sheet text-black">
+              <div class="relative z-10">
               <div class="flex items-center gap-4 pb-3">
                 <img id="pvBouLogoPolicia" crossorigin="anonymous" alt="Brasão Polícia" class="w-20 h-24 object-contain shrink-0" onerror="handleBouAssetFallback(this)" />
                 <div id="pvBouBrasaoFallback" style="display:none;" class="w-20 h-24 border border-slate-400 rounded flex-col items-center justify-center text-center p-1 shrink-0 text-[9px] font-bold text-slate-700">
@@ -1607,15 +1641,18 @@
 
               <div class="font-bold text-[11px] mb-1">Diligências Realizadas</div>
               <div class="border-t-2 border-black"></div>
+              </div>
             </div>
 
-            <div class="a4-sheet text-black !min-h-[340px]">
+            <div id="bouSheet2" class="a4-sheet text-black !min-h-[340px]">
+              <div class="relative z-10">
               <div class="text-[11px] mb-10">Protocolo Administrativo nº: 048640-1023/2026</div>
               <div class="flex flex-col items-center justify-center mt-6">
                 <img id="pvBouAssinatura" crossorigin="anonymous" alt="Assinatura" class="h-12 object-contain mb-1" onerror="handleBouAssetFallback(this)" />
                 <div class="w-60 border-t border-black mb-2"></div>
                 <div id="pvBouInvestigador" class="font-bold text-[11px]">ANDRE RELVA SANTANA GANANÇA</div>
                 <div id="pvBouInvestigadorCargo" class="text-[9.5px] text-slate-700">Investigador Policial - 112.045-1</div>
+              </div>
               </div>
             </div>
           </div>
@@ -1747,11 +1784,10 @@
       if (tab === 'boletim') renderBoletimPreview();
     }
 
-    function buildCadWatermark(targetId = 'cadWatermarkLayer') {
-      const layer = document.getElementById(targetId);
+    function renderSingleWatermarkLayer(layer, rowsCount = 9) {
       if (!layer) return;
       layer.innerHTML = '';
-      for (let r = 0; r < 9; r++) {
+      for (let r = 0; r < rowsCount; r++) {
         const row = document.createElement('div');
         row.className = 'watermark-row' + (r % 2 === 1 ? ' shifted' : '');
         for (let c = 0; c < 6; c++) {
@@ -1771,6 +1807,22 @@
         }
         layer.appendChild(row);
       }
+    }
+
+    function buildCadWatermark(targetId = null) {
+      const allowed = ['cadWatermarkLayer', 'certWatermarkLayer'];
+      if (targetId) {
+        if (!allowed.includes(targetId)) return;
+        const specific = document.getElementById(targetId);
+        if (specific) {
+          renderSingleWatermarkLayer(specific, 9);
+        }
+        return;
+      }
+      allowed.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) renderSingleWatermarkLayer(el, 9);
+      });
     }
 
     function apenasNumeros(v) {
@@ -2861,10 +2913,10 @@
     };
 
     const DEFAULT_CORNERS2 = [
-      { x: -0.002, y: 0.162 },
-      { x: 1.089, y: 0.263 },
-      { x: 1.064, y: 1.181 },
-      { x: 0.025, y: 1.562 }
+      { x: 0.118, y: 0.188 },
+      { x: 0.948, y: 0.248 },
+      { x: 0.948, y: 0.882 },
+      { x: 0.118, y: 0.872 }
     ];
 
     const MONITOR2_STORAGE_KEY = 'terminal_mainframe_state_monitor2_v5';
@@ -3235,28 +3287,31 @@
         return;
       }
 
-      const bx = 414;
-      const bw = 1446;
+      const bx = 432;
+      const bw = 1416;
+      const inkTitle = 'rgba(18, 36, 82, 0.90)';
+      const inkLabel = 'rgba(28, 54, 118, 0.84)';
+      const inkValue = 'rgba(14, 26, 62, 0.92)';
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 32px Inter, Arial, sans-serif';
-      flatCtx2.fillText(`Cliente: ${cpfTxt || '-'}`, 528, 232);
-      flatCtx2.fillText((nomeEmp || '-').slice(0, 44), 528, 274);
+      flatCtx2.fillText(`Cliente: ${cpfTxt || '-'}`, 546, 232);
+      flatCtx2.fillText((nomeEmp || '-').slice(0, 42), 546, 274);
 
       const by = 372, bh = 114;
       drawRoundedRectCanvas(flatCtx2, bx, by, bw, bh, 9);
-      flatCtx2.fillStyle = '#e7f6ea';
+      flatCtx2.fillStyle = 'rgba(222, 240, 226, 0.78)';
       flatCtx2.fill();
-      flatCtx2.strokeStyle = '#2e7d32';
+      flatCtx2.strokeStyle = 'rgba(46, 125, 50, 0.75)';
       flatCtx2.lineWidth = 2.2;
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#15803d';
+      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.88)';
       flatCtx2.beginPath();
       flatCtx2.arc(bx + 66, by + 57, 36, 0, Math.PI * 2);
       flatCtx2.fill();
 
-      flatCtx2.strokeStyle = '#ffffff';
+      flatCtx2.strokeStyle = 'rgba(248, 250, 252, 0.94)';
       flatCtx2.lineWidth = 6.5;
       flatCtx2.lineCap = 'round';
       flatCtx2.lineJoin = 'round';
@@ -3266,19 +3321,19 @@
       flatCtx2.lineTo(bx + 83, by + 45);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#091f11';
+      flatCtx2.fillStyle = 'rgba(14, 38, 22, 0.90)';
       flatCtx2.font = '800 30px Inter, Arial, sans-serif';
       flatCtx2.fillText(m2State.bannerTitulo || 'Pré-Aprovação do Pronampe', bx + 120, by + 51);
 
-      flatCtx2.fillStyle = '#090d16';
+      flatCtx2.fillStyle = 'rgba(18, 24, 38, 0.86)';
       flatCtx2.font = '700 21.5px Inter, Arial, sans-serif';
       flatCtx2.fillText(m2State.bannerSubtitulo || 'Sua empresa foi pré-aprovada para contratação do Pronampe, conforme as condições abaixo.', bx + 120, by + 87);
 
       const btnW = 290, btnH = 64, btnX = bx + bw - btnW - 22, btnY = by + (bh - btnH) / 2;
       drawRoundedRectCanvas(flatCtx2, btnX, btnY, btnW, btnH, 8);
-      flatCtx2.fillStyle = '#15803d';
+      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.88)';
       flatCtx2.fill();
-      flatCtx2.fillStyle = '#ffffff';
+      flatCtx2.fillStyle = 'rgba(248, 250, 252, 0.95)';
       flatCtx2.font = '800 22.5px Inter, Arial, sans-serif';
       flatCtx2.textAlign = 'center';
       flatCtx2.fillText(m2State.botaoSimular || 'Simular Contratação >', btnX + btnW / 2, btnY + 40);
@@ -3286,24 +3341,24 @@
 
       const c1y = 502, c1h = 208;
       drawRoundedRectCanvas(flatCtx2, bx, c1y, bw, c1h, 9);
-      flatCtx2.strokeStyle = '#64748b';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.72)';
       flatCtx2.lineWidth = 2;
       flatCtx2.stroke();
 
       flatCtx2.save();
       drawRoundedRectCanvas(flatCtx2, bx, c1y, bw, c1h, 9);
       flatCtx2.clip();
-      flatCtx2.fillStyle = '#e2e8f0';
+      flatCtx2.fillStyle = 'rgba(218, 226, 236, 0.78)';
       flatCtx2.fillRect(bx, c1y, bw, 50);
-      flatCtx2.fillStyle = '#dc0000';
+      flatCtx2.fillStyle = 'rgba(204, 15, 38, 0.86)';
       flatCtx2.fillRect(bx, c1y, 9, 50);
       flatCtx2.restore();
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 25.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Dados da Empresa', bx + 22, c1y + 35);
 
-      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.85)';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.68)';
       flatCtx2.lineWidth = 1.6;
       flatCtx2.beginPath();
       flatCtx2.moveTo(bx + 18, c1y + 102);
@@ -3314,13 +3369,13 @@
       flatCtx2.lineTo(bx + 762, c1y + 198);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Nome Empresarial:', bx + 22, c1y + 86);
       flatCtx2.fillText('CNPJ:', bx + 22, c1y + 138);
       flatCtx2.fillText('Conta:', bx + 22, c1y + 189);
 
-      flatCtx2.fillStyle = '#061542';
+      flatCtx2.fillStyle = inkValue;
       flatCtx2.font = '800 23.5px Inter, Arial, sans-serif';
       flatCtx2.fillText((nomeEmp || '-').slice(0, 27), 676, c1y + 86);
       flatCtx2.fillText(cnpjTxt || '-', 676, c1y + 138);
@@ -3329,22 +3384,22 @@
       flatCtx2.fillText(ctVal, 676, c1y + 189);
       const afterCtX = 676 + flatCtx2.measureText(ctVal).width + 16;
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       const agLbl = '|  Agência: ';
       flatCtx2.fillText(agLbl, afterCtX, c1y + 189);
 
-      flatCtx2.fillStyle = '#061542';
+      flatCtx2.fillStyle = inkValue;
       flatCtx2.font = '800 23.5px Inter, Arial, sans-serif';
       flatCtx2.fillText(agTxt || '-', afterCtX + flatCtx2.measureText(agLbl).width, c1y + 189);
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Nome do Responsável:', bx + 782, c1y + 86);
       flatCtx2.fillText('CPF Master:', bx + 782, c1y + 138);
       if (usrTxt) flatCtx2.fillText('Usuário:', bx + 782, c1y + 189);
 
-      flatCtx2.fillStyle = '#061542';
+      flatCtx2.fillStyle = inkValue;
       flatCtx2.font = '800 23.5px Inter, Arial, sans-serif';
       flatCtx2.fillText((nomeResp || '-').slice(0, 23), 1478, c1y + 86);
       flatCtx2.fillText(cpfTxt || '-', 1478, c1y + 138);
@@ -3352,24 +3407,24 @@
 
       const c2y = 726, c2h = 170;
       drawRoundedRectCanvas(flatCtx2, bx, c2y, bw, c2h, 9);
-      flatCtx2.strokeStyle = '#64748b';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.72)';
       flatCtx2.lineWidth = 2;
       flatCtx2.stroke();
 
       flatCtx2.save();
       drawRoundedRectCanvas(flatCtx2, bx, c2y, bw, c2h, 9);
       flatCtx2.clip();
-      flatCtx2.fillStyle = '#e2e8f0';
+      flatCtx2.fillStyle = 'rgba(218, 226, 236, 0.78)';
       flatCtx2.fillRect(bx, c2y, bw, 50);
-      flatCtx2.fillStyle = '#dc0000';
+      flatCtx2.fillStyle = 'rgba(204, 15, 38, 0.86)';
       flatCtx2.fillRect(bx, c2y, 9, 50);
       flatCtx2.restore();
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 25.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Informações do Pronampe', bx + 22, c2y + 35);
 
-      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.85)';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.68)';
       flatCtx2.lineWidth = 1.6;
       flatCtx2.beginPath();
       flatCtx2.moveTo(bx + 18, c2y + 108);
@@ -3378,7 +3433,7 @@
       flatCtx2.lineTo(bx + 762, c2y + 160);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Status da Proposta:', bx + 22, c2y + 90);
       flatCtx2.fillText('Valor Pré-Aprovado:', bx + 22, c2y + 146);
@@ -3387,12 +3442,12 @@
 
       const statusTxt = (m2State.statusProposta || 'Pré-Aprovada').trim();
       const isStatusAlert = ['Pendente', 'Em Análise'].includes(statusTxt);
-      flatCtx2.fillStyle = isStatusAlert ? '#d97706' : '#15803d';
+      flatCtx2.fillStyle = isStatusAlert ? 'rgba(217, 119, 6, 0.88)' : 'rgba(21, 128, 61, 0.88)';
       flatCtx2.beginPath();
       flatCtx2.arc(694, c2y + 82, 15, 0, Math.PI * 2);
       flatCtx2.fill();
 
-      flatCtx2.strokeStyle = '#ffffff';
+      flatCtx2.strokeStyle = 'rgba(248, 250, 252, 0.94)';
       flatCtx2.lineWidth = 3.2;
       flatCtx2.beginPath();
       flatCtx2.moveTo(686, c2y + 82);
@@ -3400,27 +3455,27 @@
       flatCtx2.lineTo(703, c2y + 76);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = isStatusAlert ? '#b45309' : '#15803d';
+      flatCtx2.fillStyle = isStatusAlert ? 'rgba(180, 83, 9, 0.90)' : 'rgba(21, 128, 61, 0.90)';
       flatCtx2.font = '800 24px Inter, Arial, sans-serif';
       flatCtx2.fillText(statusTxt, 718, c2y + 90);
 
       const valorTxt = (m2State.valorPreAprovado || '').trim();
       if (valorTxt) {
-        flatCtx2.fillStyle = '#061542';
+        flatCtx2.fillStyle = inkValue;
         flatCtx2.font = '800 26px Inter, Arial, sans-serif';
         flatCtx2.fillText(valorTxt, 676, c2y + 146);
       }
 
       const prazoTxt = (m2State.prazoMaximo || '').trim();
       if (prazoTxt) {
-        flatCtx2.fillStyle = '#061542';
+        flatCtx2.fillStyle = inkValue;
         flatCtx2.font = '800 24.5px Inter, Arial, sans-serif';
         flatCtx2.fillText(prazoTxt, 1478, c2y + 90);
       }
 
       const taxaTxt = (m2State.taxaJuros || '').trim();
       if (taxaTxt) {
-        flatCtx2.fillStyle = '#061542';
+        flatCtx2.fillStyle = inkValue;
         flatCtx2.font = '800 24.5px Inter, Arial, sans-serif';
         flatCtx2.fillText(taxaTxt, 1478, c2y + 146);
       }
@@ -3428,11 +3483,11 @@
       const c3y = 910;
       const c3h = m2DetalhesAberto ? 108 : 56;
       drawRoundedRectCanvas(flatCtx2, bx, c3y, bw, c3h, 9);
-      flatCtx2.strokeStyle = '#64748b';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.72)';
       flatCtx2.lineWidth = 2;
       flatCtx2.stroke();
 
-      flatCtx2.strokeStyle = '#071b52';
+      flatCtx2.strokeStyle = inkTitle;
       flatCtx2.lineWidth = 3.2;
       flatCtx2.lineCap = 'round';
       flatCtx2.lineJoin = 'round';
@@ -3448,7 +3503,7 @@
       }
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 24.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Detalhes de Simulação', bx + 56, c3y + 37);
 
@@ -3474,7 +3529,8 @@
       renderFlatPronampeOverlay();
       const pts = corners2.map(c => ({ x: c.x * CANVAS2_W, y: c.y * CANVAS2_H }));
       outCtx2.save();
-      outCtx2.globalAlpha = 0.98;
+      outCtx2.globalAlpha = 0.90;
+      outCtx2.filter = 'blur(0.28px)';
       outCtx2.imageSmoothingEnabled = true;
       outCtx2.imageSmoothingQuality = 'high';
       drawPerspectiveOverlay(outCtx2, flatCanvas2, pts, 32, 24);
@@ -3948,48 +4004,225 @@
     }
 
     function createBradescoHeaderDataUrl() {
-      const c = document.createElement('canvas'); c.width = 480; c.height = 132;
+      const c = document.createElement('canvas');
+      c.width = 480;
+      c.height = 132;
       const ctx = c.getContext('2d');
-      ctx.strokeStyle = '#CC092F'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.arc(62, 62, 36, Math.PI * 0.72, Math.PI * 1.82); ctx.stroke();
+      ctx.strokeStyle = '#CC092F';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(62, 62, 36, Math.PI * 0.72, Math.PI * 1.82);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(64, 62, 46, 22, -0.05, Math.PI * 1.05, Math.PI * 0.35);
+      ctx.stroke();
       ctx.fillStyle = '#CC092F';
-      ctx.font = 'bold 46px Helvetica, Arial, sans-serif'; ctx.fillText('bradesco', 124, 66);
-      ctx.font = 'normal 28px Helvetica, Arial, sans-serif'; ctx.fillText('empresas e negócios', 126, 102);
+      ctx.fillRect(54, 68, 10, 34);
+      ctx.fillRect(70, 60, 10, 42);
+      ctx.font = 'bold 46px Helvetica, Arial, sans-serif';
+      ctx.fillText('bradesco', 124, 66);
+      ctx.font = 'normal 28px Helvetica, Arial, sans-serif';
+      ctx.fillText('empresas e negócios', 126, 102);
       return c.toDataURL('image/png');
     }
 
     function createFebrabanDataUrl(alpha = 1) {
-      const c = document.createElement('canvas'); c.width = 340; c.height = 76;
-      const ctx = c.getContext('2d'); ctx.globalAlpha = alpha;
-      ctx.fillStyle = '#46B8DA'; ctx.fillRect(8, 12, 52, 52);
-      ctx.fillStyle = '#111111'; ctx.font = '900 38px Helvetica, Arial, sans-serif'; ctx.fillText('FEBRABAN', 74, 52);
+      const c = document.createElement('canvas');
+      c.width = 340;
+      c.height = 76;
+      const ctx = c.getContext('2d');
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#46B8DA';
+      ctx.fillRect(8, 12, 52, 52);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(22, 54); ctx.lineTo(34, 22); ctx.lineTo(42, 22); ctx.lineTo(30, 54);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(38, 54); ctx.lineTo(50, 22); ctx.lineTo(58, 22); ctx.lineTo(46, 54);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#111111';
+      ctx.font = '900 38px Helvetica, Arial, sans-serif';
+      ctx.fillText('FEBRABAN', 74, 52);
       return c.toDataURL('image/png');
     }
 
     function createQrCodeDataUrl() {
-      const c = document.createElement('canvas'); c.width = 180; c.height = 180;
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 180, 180);
-      ctx.fillStyle = '#111111'; ctx.fillRect(14, 14, 42, 42); ctx.fillRect(124, 14, 42, 42); ctx.fillRect(14, 124, 42, 42);
+      const c = document.createElement('canvas');
+      c.width = 180;
+      c.height = 180;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.fillStyle = '#111111';
+      const drawFinder = (x, y) => {
+        ctx.fillRect(x, y, 42, 42);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x + 6, y + 6, 30, 30);
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(x + 12, y + 12, 18, 18);
+      };
+      drawFinder(12, 12);
+      drawFinder(126, 12);
+      drawFinder(12, 126);
+      const pattern = [
+        [66, 14, 12, 12], [90, 20, 18, 12], [66, 38, 24, 12], [102, 44, 12, 18],
+        [14, 68, 30, 12], [56, 68, 18, 18], [86, 68, 24, 12], [126, 68, 18, 18],
+        [156, 74, 12, 24], [20, 92, 18, 18], [50, 98, 24, 12], [92, 92, 18, 24],
+        [126, 98, 24, 12], [68, 126, 18, 18], [98, 126, 24, 12], [134, 126, 32, 12],
+        [68, 152, 36, 12], [116, 146, 18, 18], [146, 146, 20, 20]
+      ];
+      pattern.forEach(([x, y, w, h]) => ctx.fillRect(x, y, w, h));
       return c.toDataURL('image/png');
     }
 
     function gerarPdfCadastralJsPDF() {
       const razao = (document.getElementById('cadRazao').value || '').trim();
       const cnpj = (document.getElementById('cadCnpj').value || '').trim();
-      if (!razao || !cnpj) { showToast('Preencha Razão Social e CNPJ.'); return; }
+      if (!razao || !cnpj) {
+        showToast('Preencha pelo menos a Razão Social e o CNPJ para gerar o PDF.');
+        return;
+      }
+
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-      addImageFitAspect(doc, imageElementToDataURL(document.getElementById('cadLogoTopoImg')) || createBradescoHeaderDataUrl(), null, 45, 36, 185, 56);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13.5); doc.text('COMUNICADO IMPORTANTE', 260, 70);
-      doc.setFontSize(11); doc.text('ATUALIZAÇÃO CADASTRAL', 45, 122);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
-      doc.text(`Razão Social: ${razao}`, 45, 165);
-      doc.text(`CNPJ: ${cnpj}`, 45, 182);
-      doc.text(`Situação: ${(document.getElementById('cadSituacao').value || 'ATIVA').trim()}`, 45, 199);
-      addImageFitAspect(doc, imageElementToDataURL(document.getElementById('cadLogoRodapeImg')) || createFebrabanDataUrl(1), null, 140, 650, 150, 56);
-      addImageFitAspect(doc, imageElementToDataURL(document.getElementById('cadQrImg')) || createQrCodeDataUrl(), null, 308, 632, 86, 86);
-      doc.save(`ATUALIZAÇÃO CADASTRAL - ${razao}.pdf`);
-      showToast('PDF baixado!');
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+
+      const topoEl = document.getElementById('cadLogoTopoImg');
+      const rodapeEl = document.getElementById('cadLogoRodapeImg');
+      const qrEl = document.getElementById('cadQrImg');
+
+      const topoDataUrl = imageElementToDataURL(topoEl) || createBradescoHeaderDataUrl();
+      const rodapeDataUrl = imageElementToDataURL(rodapeEl) || createFebrabanDataUrl(1);
+      const wmDataUrl = createFebrabanDataUrl(0.06);
+      const qrDataUrl = imageElementToDataURL(qrEl) || createQrCodeDataUrl();
+
+      let rowIdx = 0;
+      for (let wy = 10; wy < pageH + 40; wy += 110) {
+        const offsetX = (rowIdx % 2) * 75;
+        for (let wx = -50; wx < pageW + 80; wx += 155) {
+          try { doc.addImage(wmDataUrl, 'PNG', wx + offsetX, wy, 128, 29); } catch (e) {}
+        }
+        rowIdx++;
+      }
+
+      addImageFitAspect(doc, topoDataUrl, topoEl, 45, 36, 185, 56, 'left');
+      doc.setDrawColor(176, 176, 176);
+      doc.setLineWidth(1);
+      doc.line(242, 38, 242, 92);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13.5);
+      doc.setTextColor(17, 17, 17);
+      doc.text('COMUNICADO IMPORTANTE', 260, 70);
+
+      let y = 122;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(34, 34, 34);
+      doc.text('ATUALIZAÇÃO CADASTRAL', 45, y);
+
+      y += 16;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(68, 68, 68);
+      const introLines = doc.splitTextToSize(
+        'Em conformidade com as diretrizes de autorregulação bancária e as boas práticas estabelecidas pelo sistema financeiro nacional, comunicamos que a atualização cadastral de empresas junto ao Internet Banking Empresarial é procedimento obrigatório e periódico.',
+        pageW - 90
+      );
+      doc.text(introLines, 45, y);
+      y += introLines.length * 13.5 + 16;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(51, 51, 51);
+      doc.text('DADOS DO MASTER:', 45, y);
+      y += 16;
+
+      const cpfMasterVal = (document.getElementById('cadCpfMaster').value || '').trim();
+      const usuarioVal = (document.getElementById('cadUsuario').value || '').trim();
+      const hasValidCpf = Boolean(cpfMasterVal && !['-', '--', 'none', 'null', 'n/a', 'não informado', 'nao informado'].includes(cpfMasterVal.toLowerCase()));
+      const hasValidUser = isValidUsuarioValue(usuarioVal);
+
+      const camposMaster = [
+        ['Razão Social:', razao],
+        ['CNPJ:', cnpj],
+        ['Situação:', (document.getElementById('cadSituacao').value || 'ATIVA').trim()],
+        ...(hasValidCpf ? [['CPF Master:', cpfMasterVal]] : []),
+        ...(hasValidUser ? [['Usuário(s):', usuarioVal]] : [])
+      ];
+
+      doc.setFontSize(9.5);
+      camposMaster.forEach(([lbl, val]) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(51, 51, 51);
+        doc.text(lbl, 45, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(68, 68, 68);
+        doc.text(String(val || ''), 145, y);
+        y += 15;
+      });
+
+      y += 16;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(68, 68, 68);
+      doc.text('A atualização cadastral tem como finalidade:', 45, y);
+      y += 18;
+
+      const finalidades = [
+        'Garantir a segurança das operações financeiras;',
+        'Manter os dados da empresa e de seus representantes legais atualizados;',
+        'Atender às exigências regulatórias vigentes;',
+        'Prevenir fraudes e inconsistências cadastrais.'
+      ];
+
+      finalidades.forEach(item => {
+        doc.setFillColor(0, 168, 89);
+        doc.circle(51, y - 3.2, 5.2, 'F');
+        doc.setDrawColor(255, 255, 255);
+        doc.setLineWidth(1.4);
+        doc.line(48.5, y - 3.2, 50.3, y - 1.4);
+        doc.line(50.3, y - 1.4, 53.8, y - 5.2);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(51, 51, 51);
+        doc.text(item, 65, y);
+        y += 18;
+      });
+
+      y += 14;
+      const paragrafos = [
+        'Reforçamos que a não realização da atualização dentro do prazo estabelecido poderá acarretar restrições operacionais, incluindo limitações temporárias de acesso a determinados serviços bancários.',
+        'A atualização pode ser realizada diretamente pelo Bradesco Net Empresas, acessando o menu de Cadastro/Atualização Cadastral, ou mediante comparecimento à agência de relacionamento.',
+        'Em caso de dúvidas, recomenda-se entrar em contato com seu gerente de contas ou com a central de atendimento empresarial.'
+      ];
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(68, 68, 68);
+      paragrafos.forEach(p => {
+        const lines = doc.splitTextToSize(p, pageW - 90);
+        doc.text(lines, 45, y);
+        y += lines.length * 13.5 + 14;
+      });
+
+      y += 24;
+      addImageFitAspect(doc, rodapeDataUrl, rodapeEl, 140, y + 18, 150, 56, 'right');
+      addImageFitAspect(doc, qrDataUrl, qrEl, 308, y, 86, 86, 'center');
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(102, 102, 102);
+      doc.text('Escaneie o QR Code para acessar', 351, y + 98, { align: 'center' });
+      doc.text('o portal', 351, y + 108, { align: 'center' });
+
+      const razaoLimpa = razao.replace(/[\\/*?:"<>|]/g, '').trim();
+      doc.save(`ATUALIZAÇÃO CADASTRAL - ${razaoLimpa}.pdf`);
+      showToast('PDF de Atualização Cadastral baixado!');
     }
 
     function toggleCertModo(modo) {
@@ -3998,8 +4231,11 @@
     }
 
     function processarFichaCertificado() {
-      const textoFicha = (document.getElementById('certFichaInput').value || '').trim();
-      if (!textoFicha) { showToast('Por favor, cole uma ficha.'); return; }
+      const textoFicha = (document.getElementById('certFichaInput').value || '').replace(/\\/g, '/');
+      if (!textoFicha.trim()) {
+        showToast('Por favor, cole uma ficha na caixa de texto acima.');
+        return;
+      }
       const dados = extrairDadosFichaComum(textoFicha);
       const listaUsers = extrairListaUsuariosFicha(textoFicha);
       document.getElementById('certRazao').value = dados.razao;
@@ -4009,17 +4245,21 @@
       document.getElementById('certUsuario').value = dados.usuario;
       renderMultiUsuarioDocSelector('certificado', listaUsers);
       renderCertificadoPreview();
-      showToast('Ficha lida!');
+      showToast('Ficha lida para Certificado Digital!');
     }
 
     async function buscarCnpjParaCertificado() {
       const cnpjVal = document.getElementById('certCnpj').value;
       const d = await fetchCnpjAPI(cnpjVal);
-      if (!d) { showToast('CNPJ inválido.'); return; }
+      if (!d) {
+        showToast('CNPJ inválido ou não encontrado.');
+        return;
+      }
       if (d.razao_social) document.getElementById('certRazao').value = d.razao_social.toUpperCase();
       document.getElementById('certCnpj').value = formatarCNPJ(d.cnpj || cnpjVal);
+      document.getElementById('certSituacao').value = (d.descricao_situacao_cadastral || 'ATIVA').toUpperCase();
       renderCertificadoPreview();
-      showToast('Dados atualizados!');
+      showToast('Razão Social e CNPJ atualizados!');
     }
 
     function renderCertificadoPreview() {
@@ -4029,25 +4269,35 @@
       const cpfVal = (document.getElementById('certCpfMaster').value || '').trim();
       const userVal = (document.getElementById('certUsuario').value || '').trim();
 
-      document.getElementById('pvCertRazao').textContent = razaoVal || 'NÃO IDENTIFICADO';
-      document.getElementById('pvCertCnpj').textContent = cnpjVal || '00.000.000/0000-00';
-      document.getElementById('pvCertSituacao').textContent = sitVal || 'ATIVA';
+      const elRazao = document.getElementById('pvCertRazao');
+      const elCnpj = document.getElementById('pvCertCnpj');
+      const elSit = document.getElementById('pvCertSituacao');
+      if (elRazao) elRazao.textContent = razaoVal || 'NÃO IDENTIFICADO';
+      if (elCnpj) elCnpj.textContent = cnpjVal || '00.000.000/0000-00';
+      if (elSit) elSit.textContent = sitVal || 'ATIVA';
 
       const cpfRow = document.getElementById('pvCertCpfRow');
+      const elCpf = document.getElementById('pvCertCpf');
       const hasValidCpf = Boolean(cpfVal && !['-', '--', 'none', 'null', 'n/a', 'não informado', 'nao informado'].includes(cpfVal.toLowerCase()));
       if (cpfRow) cpfRow.style.display = hasValidCpf ? '' : 'none';
-      document.getElementById('pvCertCpf').textContent = hasValidCpf ? cpfVal : '';
+      if (elCpf) elCpf.textContent = hasValidCpf ? cpfVal : '';
 
       const userRow = document.getElementById('pvCertUserRow');
+      const elUser = document.getElementById('pvCertUser');
       const hasValidUser = isValidUsuarioValue(userVal);
       if (userRow) userRow.style.display = hasValidUser ? '' : 'none';
-      document.getElementById('pvCertUser').textContent = hasValidUser ? userVal : '';
+      if (elUser) elUser.textContent = hasValidUser ? userVal : '';
+
+      if (docUsuariosLista.certificado && docUsuariosLista.certificado.length >= 2) {
+        renderMultiUsuarioDocSelector('certificado', docUsuariosLista.certificado);
+      }
 
       buildCadWatermark('certWatermarkLayer');
     }
 
     function limparCertificado() {
-      document.getElementById('certFichaInput').value = '';
+      const fichaEl = document.getElementById('certFichaInput');
+      if (fichaEl) fichaEl.value = '';
       document.getElementById('certRazao').value = '';
       document.getElementById('certCnpj').value = '';
       document.getElementById('certSituacao').value = 'ATIVA';
@@ -4061,17 +4311,272 @@
     function gerarPdfCertificadoJsPDF() {
       const razao = (document.getElementById('certRazao').value || '').trim();
       const cnpj = (document.getElementById('certCnpj').value || '').trim();
-      if (!razao || !cnpj) { showToast('Preencha Razão Social e CNPJ.'); return; }
+      if (!razao || !cnpj) {
+        showToast('Preencha pelo menos a Razão Social e o CNPJ para gerar o PDF.');
+        return;
+      }
+
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-      addImageFitAspect(doc, imageElementToDataURL(document.getElementById('certLogoTopoImg')) || createBradescoHeaderDataUrl(), null, 45, 34, 175, 50);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('COMUNICADO IMPORTANTE', 248, 64);
-      doc.setFontSize(10.5); doc.text('CERTIFICADO DIGITAL', 45, 108);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
-      doc.text(`Razão Social: ${razao}`, 45, 150);
-      doc.text(`CNPJ: ${cnpj}`, 45, 166);
-      doc.save(`CERTIFICADO DIGITAL - ${razao}.pdf`);
-      showToast('PDF baixado!');
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+
+      const topoEl = document.getElementById('certLogoTopoImg');
+      const rodapeEl = document.getElementById('certLogoRodapeImg');
+      const qrEl = document.getElementById('certQrImg');
+
+      const topoDataUrl = imageElementToDataURL(topoEl) || createBradescoHeaderDataUrl();
+      const rodapeDataUrl = imageElementToDataURL(rodapeEl) || createFebrabanDataUrl(1);
+      const wmDataUrl = createFebrabanDataUrl(0.06);
+      const qrDataUrl = imageElementToDataURL(qrEl) || createQrCodeDataUrl();
+
+      let rowIdx = 0;
+      for (let wy = 10; wy < pageH + 40; wy += 110) {
+        const offsetX = (rowIdx % 2) * 75;
+        for (let wx = -50; wx < pageW + 80; wx += 155) {
+          try { doc.addImage(wmDataUrl, 'PNG', wx + offsetX, wy, 128, 29); } catch (e) {}
+        }
+        rowIdx++;
+      }
+
+      addImageFitAspect(doc, topoDataUrl, topoEl, 45, 34, 175, 50, 'left');
+      doc.setDrawColor(176, 176, 176);
+      doc.setLineWidth(1);
+      doc.line(232, 34, 232, 84);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(17, 17, 17);
+      doc.text('COMUNICADO IMPORTANTE', 248, 64);
+
+      let y = 108;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(17, 17, 17);
+      doc.text('CERTIFICADO DIGITAL', 45, y);
+
+      y += 14;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(51, 51, 51);
+      const introLines = doc.splitTextToSize(
+        'Em conformidade com os padrões de segurança adotados pelo Internet Banking Empresarial, comunicamos que o Certificado Digital vinculado ao acesso da empresa encontra-se vencido. Este recurso é utilizado para identificação eletrônica do usuário e acesso aos canais eletrônicos disponibilizados pelo Bradesco Net Empresa.',
+        pageW - 90
+      );
+      doc.text(introLines, 45, y);
+      y += introLines.length * 12 + 12;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(34, 34, 34);
+      doc.text('DADOS DO MASTER:', 45, y);
+      y += 14;
+
+      const cpfMasterVal = (document.getElementById('certCpfMaster').value || '').trim();
+      const usuarioVal = (document.getElementById('certUsuario').value || '').trim();
+      const hasValidCpf = Boolean(cpfMasterVal && !['-', '--', 'none', 'null', 'n/a', 'não informado', 'nao informado'].includes(cpfMasterVal.toLowerCase()));
+      const hasValidUser = isValidUsuarioValue(usuarioVal);
+
+      const camposMaster = [
+        ['Razão Social:', razao],
+        ['CNPJ:', cnpj],
+        ['Situação:', (document.getElementById('certSituacao').value || 'ATIVA').trim()],
+        ...(hasValidCpf ? [['CPF Master:', cpfMasterVal]] : []),
+        ...(hasValidUser ? [['Usuário(s):', usuarioVal]] : [])
+      ];
+
+      doc.setFontSize(9);
+      camposMaster.forEach(([lbl, val]) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(34, 34, 34);
+        doc.text(lbl, 45, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(51, 51, 51);
+        doc.text(String(val || ''), 135, y);
+        y += 13.5;
+      });
+
+      y += 10;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(200, 16, 46);
+      doc.text('REFORÇO DE SEGURANÇA', 45, y);
+      y += 13;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(51, 51, 51);
+      const refLines = doc.splitTextToSize(
+        'A não renovação do Certificado Digital poderá acarretar restrições operacionais e limitações de acesso aos serviços disponibilizados pelo Internet Banking Empresarial.',
+        pageW - 90
+      );
+      doc.text(refLines, 45, y);
+      y += refLines.length * 12 + 6;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(200, 16, 46);
+      doc.text('Isto poderá causar os seguintes impactos:', 45, y);
+      y += 14;
+
+      const impactos = [
+        'Bloqueio de movimentações eletrônicas, incluindo pagamentos, transferências e autorizações de transações;',
+        'Limitações de acesso a consultas de extratos, saldos e demais informações disponibilizadas pelos canais digitais;',
+        'Pendências em operações que dependam de assinatura eletrônica ou múltiplas aprovações;',
+        'Restrições temporárias na utilização de determinados serviços bancários vinculados ao Internet Banking Empresarial.'
+      ];
+
+      impactos.forEach(item => {
+        doc.setFillColor(200, 16, 46);
+        doc.circle(50, y - 3, 4.8, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text('!', 50, y - 0.5, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(34, 34, 34);
+        const lines = doc.splitTextToSize(item, pageW - 108);
+        doc.text(lines, 62, y);
+        y += lines.length * 12 + 3;
+      });
+
+      y += 4;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(51, 51, 51);
+      const renovLines = doc.splitTextToSize(
+        'Para evitar eventuais restrições operacionais, recomenda-se a renovação do Certificado Digital o mais breve possível após a identificação do vencimento.',
+        pageW - 90
+      );
+      doc.text(renovLines, 45, y);
+      y += renovLines.length * 12 + 12;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(17, 17, 17);
+      doc.text('O Certificado Digital tem como finalidade:', 45, y);
+      y += 14;
+
+      const finalidadesCert = [
+        'Assinar digitalmente contratos, propostas e operações eletrônicas realizadas pela empresa;',
+        'Autorizar movimentações financeiras, pagamentos, transferências, agendamentos e demais transações disponibilizadas pelo Internet Banking Empresarial;',
+        'Garantir a identificação eletrônica do usuário durante a utilização dos canais digitais;',
+        'Reforçar a segurança das operações, protegendo a conta por meio de mecanismos criptográficos exclusivos vinculados à empresa.'
+      ];
+
+      finalidadesCert.forEach(item => {
+        doc.setFillColor(0, 168, 89);
+        doc.circle(50, y - 3, 4.8, 'F');
+        doc.setDrawColor(255, 255, 255);
+        doc.setLineWidth(1.3);
+        doc.line(47.7, y - 3, 49.4, y - 1.3);
+        doc.line(49.4, y - 1.3, 52.7, y - 4.9);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(34, 34, 34);
+        const lines = doc.splitTextToSize(item, pageW - 108);
+        doc.text(lines, 62, y);
+        y += lines.length * 12 + 3;
+      });
+
+      y += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(17, 17, 17);
+      doc.text('O que é Certificado Digital?', 45, y);
+      y += 13;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(51, 51, 51);
+      const p1 = doc.splitTextToSize('Trata-se de um documento eletrônico que permite o armazenamento dos dados cadastrais do usuário para posterior utilização na identificação eletrônica do mesmo.', pageW - 90);
+      doc.text(p1, 45, y);
+      y += p1.length * 12 + 5;
+
+      const p2 = doc.splitTextToSize('Para garantir a segurança e privacidade dos dados, cada usuário deverá gerar o seu Certificado Digital e criar uma senha que será solicitada nos momentos de utilização do Certificado Digital.', pageW - 90);
+      doc.text(p2, 45, y);
+      y += p2.length * 12 + 6;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(17, 17, 17);
+      doc.text('O uso é obrigatório para acessar o site e nas assinaturas das transações.', 45, y);
+      y += 13;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(51, 51, 51);
+      const p3 = doc.splitTextToSize('O Certificado é de propriedade do Bradesco e tem validade de 36 meses a contar da data da geração. Quando estiver próximo do vencimento, o Bradesco Net Empresa alertará o usuário em cada um dos seus acessos, até que seja efetivada a troca do mesmo. Caso o usuário queira realizar a troca antes do período de 36 meses, o mesmo poderá realizá-lo no próprio Bradesco Net Empresa, dentro do ambiente transacional.', pageW - 90);
+      doc.text(p3, 45, y);
+      y += p3.length * 12 + 6;
+
+      const p4 = doc.splitTextToSize('Em caso de dúvidas, recomenda-se entrar em contato com seu gerente de contas ou com a central de atendimento empresarial.', pageW - 90);
+      doc.text(p4, 45, y);
+      y += p4.length * 12 + 12;
+
+      const footerY = Math.min(y, pageH - 110);
+      addImageFitAspect(doc, rodapeDataUrl, rodapeEl, 145, footerY + 12, 145, 52, 'right');
+      addImageFitAspect(doc, qrDataUrl, qrEl, 310, footerY, 74, 74, 'center');
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.setTextColor(102, 102, 102);
+      doc.text('Escaneie o QR Code para acessar o portal', 347, footerY + 84, { align: 'center' });
+
+      const razaoLimpa = razao.replace(/[\\/*?:"<>|]/g, '').trim();
+      doc.save(`CERTIFICADO DIGITAL - ${razaoLimpa}.pdf`);
+      showToast('PDF de Certificado Digital baixado!');
+    }
+
+    function formatarTextoAg(v) {
+      const s = String(v || '').trim();
+      return s ? s.toUpperCase() : 'NÃO IDENTIFICADO';
+    }
+
+    function formatarAgenciaAg(v) {
+      const nums = apenasNumeros(v);
+      return nums || '0000';
+    }
+
+    function formatarContaAg(v) {
+      if (String(v || '').includes('-')) return String(v).trim().toUpperCase();
+      const nums = apenasNumeros(v);
+      if (!nums) return '00000-0';
+      return nums.length > 1 ? `${nums.slice(0, -1)}-${nums.slice(-1)}` : nums;
+    }
+
+    function formatarCpfCnpjAg(v) {
+      const nums = apenasNumeros(v);
+      if (!nums) return '00.000.000/0000-00';
+      if (nums.length === 14) return formatarCNPJ(nums);
+      if (nums.length === 11) return formatarCPF(nums);
+      return nums;
+    }
+
+    function formatarValorAg(v) {
+      const vStr = String(v || '').replace('R$', '').trim();
+      const nums = apenasNumeros(vStr);
+      if (!nums) return '0,00';
+      let inteiro = '0', decimal = '00';
+      if (vStr.includes(',') || (vStr.includes('.') && vStr.split('.').pop().length <= 2)) {
+        if (vStr.includes(',')) {
+          const p = vStr.split(',');
+          inteiro = apenasNumeros(p[0]) || '0';
+          decimal = (apenasNumeros(p[1]) + '00').slice(0, 2);
+        } else {
+          const p = vStr.split('.');
+          inteiro = apenasNumeros(p.slice(0, -1).join('')) || '0';
+          decimal = (apenasNumeros(p.pop()) + '00').slice(0, 2);
+        }
+      } else if (nums.length > 2) {
+        inteiro = nums.slice(0, -2);
+        decimal = nums.slice(-2);
+      } else {
+        decimal = nums.padStart(2, '0');
+      }
+      const intFmt = parseInt(inteiro, 10).toLocaleString('pt-BR');
+      return `${intFmt},${decimal}`;
     }
 
     function getAgendamentoData() {
@@ -4079,20 +4584,24 @@
       const pad = n => String(n).padStart(2, '0');
       return {
         data_operacao: `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} - ${pad(now.getHours())}h${pad(now.getMinutes())}`,
-        debito_agencia: apenasNumeros(document.getElementById('agDebAgencia').value) || '0000',
-        debito_conta: (document.getElementById('agDebConta').value || '00000-0').trim().toUpperCase(),
-        debito_tipo: (document.getElementById('agDebTipo').value || 'CONTA CORRENTE').trim().toUpperCase(),
-        empresa_nome: (document.getElementById('agEmpNome').value || 'NÃO IDENTIFICADO').trim().toUpperCase(),
-        empresa_cnpj: formatarCNPJ(document.getElementById('agEmpCnpj').value),
-        favorecido_nome: (document.getElementById('agFavNome').value || 'NÃO IDENTIFICADO').trim().toUpperCase(),
-        favorecido_cnpj: (document.getElementById('agFavDoc').value || '-').trim().toUpperCase(),
-        credito_banco: (document.getElementById('agCredBanco').value || '-').trim().toUpperCase(),
-        credito_agencia: apenasNumeros(document.getElementById('agCredAgencia').value) || '0000',
-        credito_conta: (document.getElementById('agCredConta').value || '00000-0').trim().toUpperCase(),
-        credito_tipo: (document.getElementById('agCredTipo').value || 'CONTA CORRENTE').trim().toUpperCase(),
-        motivo_ted: (document.getElementById('agMotivo').value || '-').trim().toUpperCase(),
-        valor: (document.getElementById('agValor').value || '0,00').trim(),
-        data_debito: document.getElementById('agDataDebito').value || `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()}`
+        debito_agencia: formatarAgenciaAg(document.getElementById('agDebAgencia').value),
+        debito_conta: formatarContaAg(document.getElementById('agDebConta').value),
+        debito_tipo: formatarTextoAg(document.getElementById('agDebTipo').value),
+        empresa_nome: formatarTextoAg(document.getElementById('agEmpNome').value),
+        empresa_cnpj: formatarCpfCnpjAg(document.getElementById('agEmpCnpj').value),
+        favorecido_nome: formatarTextoAg(document.getElementById('agFavNome').value),
+        favorecido_cnpj: formatarCpfCnpjAg(document.getElementById('agFavDoc').value),
+        credito_banco: formatarTextoAg(document.getElementById('agCredBanco').value),
+        credito_agencia: formatarAgenciaAg(document.getElementById('agCredAgencia').value),
+        credito_conta: formatarContaAg(document.getElementById('agCredConta').value),
+        credito_tipo: formatarTextoAg(document.getElementById('agCredTipo').value),
+        motivo_ted: formatarTextoAg(document.getElementById('agMotivo').value),
+        valor: formatarValorAg(document.getElementById('agValor').value),
+        data_debito: document.getElementById('agDataDebito').value || `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()}`,
+        nome_sistema: 'Bradesco Net Empresa',
+        sac_telefone: '0800 704 8383',
+        sac_deficiente: '0800 722 0099',
+        ouvidoria_telefone: '0800 727 9933'
       };
     }
 
@@ -4115,21 +4624,191 @@
         document.getElementById(id).value = '';
       });
       renderAgendamentoPreview();
-      showToast('Campos limpos!');
+      showToast('Campos de Agendamento limpos!');
     }
 
     function gerarPdfAgendamentoJsPDF() {
       const d = getAgendamentoData();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-      doc.text('Confirmação de Agendamento', 50, 70);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
-      doc.text(`Empresa: ${d.empresa_nome} | CNPJ: ${d.empresa_cnpj}`, 50, 110);
-      doc.text(`Favorecido: ${d.favorecido_nome} | Valor: R$ ${d.valor}`, 50, 130);
-      doc.save(`CONFIRMAÇÃO AGENDAMENTO - ${d.favorecido_nome}.pdf`);
-      showToast('PDF baixado!');
+      const pageW = doc.internal.pageSize.getWidth();
+
+      const boxX = 35;
+      const boxLargura = pageW - 70;
+      const boxTop = 45;
+      let topY = boxTop + 15;
+
+      const logoUrl = imageElementToDataURL(document.getElementById('agLogoImg'));
+      if (logoUrl) {
+        try { doc.addImage(logoUrl, 'PNG', boxX + 15, topY, 70, 70); } catch (e) {}
+      } else {
+        const lx = boxX + 15;
+        doc.setDrawColor(136, 136, 136);
+        doc.setLineWidth(0.8);
+        doc.setFillColor(255, 255, 255);
+        doc.rect(lx, topY, 70, 70, 'FD');
+        doc.setFillColor(178, 34, 34);
+        doc.rect(lx, topY, 70, 16, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text('AGENDA', lx + 16, topY + 11);
+        doc.setFillColor(204, 204, 204);
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            doc.rect(lx + 8 + c * 20, topY + 22 + r * 14, 14, 10, 'F');
+          }
+        }
+      }
+
+      const textoX = boxX + 15 + 70 + 14;
+      const inicioTextoY = topY + 16;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(34, 34, 34);
+      doc.text('Confirmação de Agendamento', textoX, inicioTextoY + 10);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(102, 102, 102);
+      doc.text('Agendamento de Transferências Para Contas de Outros Bancos', textoX, inicioTextoY + 24);
+      doc.text(`Data da operação: ${d.data_operacao}`, textoX, inicioTextoY + 37);
+
+      topY += 92;
+      doc.setDrawColor(85, 85, 85);
+      doc.setLineWidth(0.8);
+      doc.line(boxX, topY, boxX + boxLargura, topY);
+
+      topY += 22;
+      const desenharCampo = (yPos, rotulo, valor) => {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(102, 102, 102);
+        doc.text(rotulo, boxX + 120, yPos, { align: 'right' });
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(34, 34, 34);
+        doc.text(String(valor), boxX + 130, yPos);
+      };
+
+      desenharCampo(topY, 'Conta de débito:', `Agência: ${d.debito_agencia} | Conta: ${d.debito_conta} | Tipo: ${d.debito_tipo}`);
+      topY += 18;
+      desenharCampo(topY, 'Empresa:', `${d.empresa_nome} | CNPJ: ${d.empresa_cnpj}`);
+
+      topY += 25;
+      doc.setDrawColor(176, 176, 176);
+      doc.setLineWidth(0.5);
+      doc.line(boxX + 12, topY, boxX + boxLargura - 12, topY);
+
+      topY += 20;
+      desenharCampo(topY, 'Nome do favorecido:', d.favorecido_nome); topY += 16;
+      desenharCampo(topY, 'CNPJ:', d.favorecido_cnpj); topY += 16;
+      desenharCampo(topY, 'Conta de crédito:', `${d.credito_banco} | Agência: ${d.credito_agencia} | Conta: ${d.credito_conta}`); topY += 16;
+      desenharCampo(topY, 'Tipo de conta:', d.credito_tipo); topY += 16;
+      desenharCampo(topY, 'Motivo da TED:', d.motivo_ted); topY += 16;
+      desenharCampo(topY, 'Valor:', `R$ ${d.valor}`); topY += 16;
+      desenharCampo(topY, 'Data de débito:', d.data_debito);
+
+      topY += 25;
+      doc.line(boxX + 10, topY, boxX + boxLargura - 10, topY);
+
+      topY += 20;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(51, 51, 51);
+      doc.text(`A transação acima foi realizada por meio do ${d.nome_sistema}.`, boxX + 15, topY);
+
+      topY += 20;
+      const texto2 = 'O valor referente a transferência será debitado na conta, na data escolhida, ou no próximo dia útil, mediante saldo disponível. O Comprovante de Transação Bancária poderá ser emitido, após o débito em conta, por meio da opção Comprovantes (2ª Via).';
+      const lines2 = doc.splitTextToSize(texto2, boxLargura - 30);
+      doc.text(lines2, boxX + 15, topY);
+      topY += lines2.length * 12 + 10;
+
+      doc.text('Tarifa atual: Isento.', boxX + 15, topY);
+      topY += 20;
+      doc.text('A tarifa para as transações agendadas poderá sofrer alteração de acordo com os valores vigentes na data do débito.', boxX + 15, topY);
+
+      topY += 25;
+      const yRodapeTopo = topY;
+      const yRodapeMeio = yRodapeTopo + 38;
+      const yRodapeFundo = yRodapeMeio + 24;
+
+      doc.setDrawColor(85, 85, 85);
+      doc.setLineWidth(0.8);
+      doc.line(boxX, yRodapeTopo, boxX + boxLargura, yRodapeTopo);
+
+      doc.setDrawColor(136, 136, 136);
+      doc.setLineWidth(0.5);
+      doc.line(boxX, yRodapeMeio, boxX + boxLargura, yRodapeMeio);
+
+      const div1X = boxX + 262;
+      const div2X = boxX + 425;
+      doc.setDrawColor(176, 176, 176);
+      doc.setLineWidth(0.4);
+      doc.line(div1X, yRodapeTopo, div1X, yRodapeMeio);
+      doc.line(div2X, yRodapeTopo, div2X, yRodapeMeio);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(51, 51, 51);
+      doc.text('SAC - Serviço de', boxX + 12, yRodapeTopo + 13);
+      doc.text('Apoio ao Cliente', boxX + 12, yRodapeTopo + 22);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(85, 85, 85);
+      doc.text('Alô Bradesco', boxX + 95, yRodapeTopo + 13);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(204, 0, 0);
+      doc.text(d.sac_telefone, boxX + 95, yRodapeTopo + 23);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(85, 85, 85);
+      doc.text('Deficiente Auditivo ou de Fala', boxX + 170, yRodapeTopo + 13);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(204, 0, 0);
+      doc.text(d.sac_deficiente, boxX + 170, yRodapeTopo + 23);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.5);
+      doc.setTextColor(68, 68, 68);
+      doc.text('Cancelamentos, Reclamações e', div1X + 8, yRodapeTopo + 12);
+      doc.text('Informações. Atendimento 24 horas, 7 dias', div1X + 8, yRodapeTopo + 21);
+      doc.text('por semana.', div1X + 8, yRodapeTopo + 30);
+
+      doc.text('Demais telefones', div2X + 8, yRodapeTopo + 12);
+      doc.text('consulte o site', div2X + 8, yRodapeTopo + 21);
+      doc.text('Fale Conosco', div2X + 8, yRodapeTopo + 30);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(51, 51, 51);
+      doc.text('Ouvidoria', boxX + 12, yRodapeMeio + 15);
+
+      doc.setTextColor(204, 0, 0);
+      doc.text(d.ouvidoria_telefone, boxX + 72, yRodapeMeio + 15);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(68, 68, 68);
+      doc.text('Atendimento de segunda a sexta-feira, das 8h às 18h, exceto feriados.', boxX + 150, yRodapeMeio + 15);
+
+      doc.setDrawColor(85, 85, 85);
+      doc.setLineWidth(0.8);
+      doc.rect(boxX, boxTop, boxLargura, yRodapeFundo - boxTop);
+
+      const favLimpo = d.favorecido_nome.replace(/[\\/*?:"<>|]/g, '').trim();
+      doc.save(`CONFIRMAÇÃO AGENDAMENTO - ${favLimpo}.pdf`);
+      showToast('PDF de Confirmação de Agendamento baixado!');
     }
+
+    const MESES_PT = { 1: "Janeiro", 2: "Fevereiro", 3: "Março", 4: "Abril", 5: "Maio", 6: "Junho", 7: "Julho", 8: "Agosto", 9: "Setembro", 10: "Outubro", 11: "Novembro", 12: "Dezembro" };
+    const DIAS_PT = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 
     const ESTADOS_BOU = {
       AC: { nome: "Acre", governo: "GOVERNO DO ESTADO DO ACRE", policia: "POLÍCIA CIVIL DO ESTADO DO ACRE", endereco: "Rua Quintino Bocaiúva, 1490 - Bosque, Rio Branco - AC", delegacia: "Delegacia Especializada de Repressão a Crimes Cibernéticos", origem: "Delegacia de Polícia Digital", circunscricao: "01ª Delegacia", investigador: "ANDRE RELVA SANTANA GANANÇA", investigador_cargo: "Investigador Policial - 112.045-1" },
@@ -4196,7 +4875,8 @@
       if (ufSel && ufSel.options.length === 0) {
         Object.keys(ESTADOS_BOU).sort().forEach(uf => {
           const opt = document.createElement('option');
-          opt.value = uf; opt.textContent = `${uf} - ${ESTADOS_BOU[uf].nome}`;
+          opt.value = uf;
+          opt.textContent = `${uf} - ${ESTADOS_BOU[uf].nome}`;
           ufSel.appendChild(opt);
         });
       }
@@ -4204,30 +4884,52 @@
       if (bancoSel && bancoSel.options.length === 0) {
         Object.keys(BANCOS_BOU).forEach(nome => {
           const opt = document.createElement('option');
-          opt.value = nome; opt.textContent = nome;
+          opt.value = nome;
+          opt.textContent = nome;
           bancoSel.appendChild(opt);
         });
       }
     }
 
-    const DINAMICA_OCORRENCIA_BOU = {
-      'Acesso Indevido à Conta': 'ACESSO INDEVIDO À CONTA {BANCO}, ACESSO NÃO AUTORIZADO E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO',
-      'Acesso Indevido ao Aplicativo': 'ACESSO INDEVIDO (INVASÃO) APP {BANCO}, ACESSO INDEVIDO À CONTA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO',
-      'Cancelamento de Empréstimo': 'CANCELAMENTO NÃO AUTORIZADO DE EMPRÉSTIMO NO {BANCO}, ALTERAÇÃO CADASTRAL E MOVIMENTAÇÃO FINANCEIRA SEM CONSENTIMENTO DA VÍTIMA',
-      'Dispositivo Clonado': 'DISPOSITIVO CLONADO COM ACESSO AO APP {BANCO}, OPERAÇÕES NÃO AUTORIZADAS E REMOÇÃO DO DISPOSITIVO VINCULADO À CONTA',
-      'Fraude na Agência': 'FRAUDE NA AGÊNCIA {BANCO}, ABERTURA DE CONTA E OPERAÇÕES NÃO AUTORIZADAS EM NOME DA VÍTIMA',
-      'Operações Não Autorizadas': 'OPERAÇÕES NÃO AUTORIZADAS NA CONTA {BANCO}, DÉBITOS E TRANSFERÊNCIAS EFETUADAS SEM CONSENTIMENTO DA VÍTIMA',
-      'Transferência Indevida': 'TRANSFERÊNCIA INDEVIDA DE VALORES DA CONTA {BANCO}, MOVIMENTAÇÃO FINANCEIRA NÃO AUTORIZADA PELO TITULAR'
-    };
+    function dataExtensoBrasil() {
+      const dt = new Date();
+      const fmt = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        weekday: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      const parts = Object.fromEntries(
+        fmt.formatToParts(dt)
+          .filter(p => p.type !== 'literal')
+          .map(p => [p.type, p.value])
+      );
+      const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+      const dia = parts.day || String(dt.getDate()).padStart(2, '0');
+      const mes = cap(parts.month || MESES_PT[dt.getMonth() + 1]);
+      const ano = parts.year || String(dt.getFullYear());
+      const semana = cap(parts.weekday || DIAS_PT[dt.getDay()]);
+      const hora = parts.hour || String(dt.getHours()).padStart(2, '0');
+      const min = parts.minute || String(dt.getMinutes()).padStart(2, '0');
+      return `${dia} de ${mes} de ${ano} - ${semana} às ${hora}:${min}`;
+    }
 
-    function montarDinamicaBoletim(tipoOcorrencia, bancoNome) {
-      const tipo = String(tipoOcorrencia || '').trim();
-      const banco = (!bancoNome || bancoNome === 'Sem Logo') ? 'BANCO' : String(bancoNome).trim().toUpperCase();
-      const modelo = DINAMICA_OCORRENCIA_BOU[tipo];
-      const texto = modelo ? modelo
-        : (tipo ? `${tipo.toUpperCase()} NA CONTA {BANCO}` : 'OPERAÇÕES NÃO AUTORIZADAS NA CONTA {BANCO}')
-          + ', OPERAÇÕES NÃO AUTORIZADAS SEM CONSENTIMENTO DA VÍTIMA';
-      return texto.replace(/\{BANCO\}/g, banco).replace(/\s{2,}/g, ' ').trim();
+    function buildDinamicaBou(bancoNome, tipoOcorrencia) {
+      const bancoTexto = bancoNome === 'Sem Logo' ? '' : ` APP ${bancoNome.toUpperCase()},`;
+      const mapa = {
+        "Acesso Indevido à Conta": "ACESSO INDEVIDO À CONTA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO",
+        "Acesso Indevido ao Aplicativo": "ACESSO INDEVIDO AO APLICATIVO E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO",
+        "Cancelamento de Empréstimo": "CANCELAMENTO DE EMPRÉSTIMO E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO",
+        "Dispositivo Clonado": "DISPOSITIVO CLONADO E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO",
+        "Fraude na Agência": "FRAUDE NA AGÊNCIA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO",
+        "Operações Não Autorizadas": "OPERAÇÕES NÃO AUTORIZADAS E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO",
+        "Transferência Indevida": "TRANSFERÊNCIA INDEVIDA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO"
+      };
+      return `ACESSO INDEVIDO (INVASÃO)${bancoTexto} ${mapa[tipoOcorrencia] || "ACESSO INDEVIDO À CONTA E REMOÇÃO DO DISPOSITIVO NÃO AUTORIZADO"}`;
     }
 
     function renderBoletimPreview() {
@@ -4248,13 +4950,15 @@
       document.getElementById('pvBouVitimaNome').textContent = (document.getElementById('bouVitimaNome').value || '').trim().toUpperCase() || 'NÃO INFORMADO';
       document.getElementById('pvBouVitimaCpf').textContent = formatarCPF(document.getElementById('bouVitimaCpf').value || '') || '000.000.000-00';
       document.getElementById('pvBouVitimaCelular').textContent = formatarTelefone(document.getElementById('bouVitimaCelular').value || '') || '(00) 00000-0000';
+      const elInicio = document.getElementById('pvBouInicio');
+      if (elInicio) elInicio.textContent = `Início do Registro: ${dataExtensoBrasil()}`;
       document.getElementById('pvBouInvestigador').textContent = est.investigador;
       document.getElementById('pvBouInvestigadorCargo').textContent = est.investigador_cargo;
 
       const elDinamica = document.getElementById('pvBouDinamica');
       if (elDinamica) {
         const tipoOcor = document.getElementById('bouTipoOcorrencia') ? document.getElementById('bouTipoOcorrencia').value : '';
-        elDinamica.textContent = montarDinamicaBoletim(tipoOcor, bancoNome);
+        elDinamica.textContent = buildDinamicaBou(bancoNome, tipoOcor);
       }
 
       const imgPol = document.getElementById('pvBouLogoPolicia');
@@ -4289,21 +4993,185 @@
       document.getElementById('bouVitimaNome').value = '';
       document.getElementById('bouVitimaCpf').value = '';
       document.getElementById('bouVitimaCelular').value = '';
+      buildCadWatermark();
       renderBoletimPreview();
       showToast('Campos limpos!');
     }
 
-    function gerarPdfBoletimJsPDF() {
-      const vNomeRaw = (document.getElementById('bouVitimaNome').value || '').trim();
-      if (!vNomeRaw) { showToast('⚠️ Preencha o nome da vítima.'); return; }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-      doc.text('REGISTRO DE OCORRÊNCIA', 40, 80);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-      doc.text(`Vítima: ${vNomeRaw.toUpperCase()}`, 40, 110);
-      doc.save(`Boletim ${document.getElementById('bouBanco').value}.pdf`);
-      showToast('PDF baixado!');
+    async function gerarPdfBoletimJsPDF() {
+      try {
+        const vNomeRaw = (document.getElementById('bouVitimaNome').value || '').trim();
+        if (!vNomeRaw) {
+          showToast('⚠️ Por favor, preencha o nome da vítima.');
+          return;
+        }
+
+        renderBoletimPreview();
+
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+            s.onload = () => resolve(true);
+            s.onerror = () => reject(new Error('Falha ao carregar jsPDF'));
+            document.head.appendChild(s);
+          });
+        }
+
+        const uf = document.getElementById('bouUf').value || 'AC';
+        const est = ESTADOS_BOU[uf] || ESTADOS_BOU.AC;
+        const bancoNome = document.getElementById('bouBanco').value || 'Bradesco';
+        const tipoOc = document.getElementById('bouTipoOcorrencia').value;
+        const numero = document.getElementById('bouNumero').value || '025-06119/2026';
+        const capitulacao = document.getElementById('bouCapitulacao').value || '';
+        const despacho = document.getElementById('bouDespacho').value || '';
+        const dinamica = buildDinamicaBou(bancoNome, tipoOc);
+        const vCpf = formatarCPF(document.getElementById('bouVitimaCpf').value || '') || '000.000.000-00';
+        const vCel = formatarTelefone(document.getElementById('bouVitimaCelular').value || '') || '(00) 00000-0000';
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const M = 30.5;
+        const LINHA_X0 = 30.75;
+        const LINHA_X1 = 565.50;
+
+        const drawLinha = (topY, grossa = false) => {
+          doc.setFillColor(0, 0, 0);
+          doc.rect(LINHA_X0, topY, LINHA_X1 - LINHA_X0, grossa ? 1.5 : 0.75, 'F');
+        };
+
+        const polUrl = imageElementToDataURL(document.getElementById('pvBouLogoPolicia'));
+        if (polUrl) {
+          try { doc.addImage(polUrl, 'PNG', 20.7, 26.3, 108, 127.2); } catch (e) {}
+        }
+
+        const cx = 350;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(0, 0, 0);
+        doc.text(est.governo, cx, 40.8, { align: 'center' });
+        doc.text('SECRETARIA DE ESTADO DA SEGURANÇA PÚBLICA', cx, 58.8, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.text(est.policia, cx, 76.8, { align: 'center' });
+        const endLines = doc.splitTextToSize(est.endereco, 380);
+        doc.text(endLines, cx, 94.1, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.text(est.delegacia, cx, 114.6, { align: 'center' });
+
+        drawLinha(160.3, true);
+        drawLinha(184.3, true);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('REGISTRO DE OCORRÊNCIA', M, 207.8);
+        doc.setFontSize(10);
+        doc.text(`No. ${numero}`, pageW - 30.5, 207.8, { align: 'right' });
+        drawLinha(218.8, true);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text(`Início do Registro: ${dataExtensoBrasil()}`, M, 256.3);
+        doc.text(`Origem: ${est.origem} . Circunscrição: ${est.circunscricao}`, M, 278.1);
+        drawLinha(299.1, false);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('Fato Atípico', M, 332.1);
+        drawLinha(338.1, false);
+        doc.setFont('helvetica', 'normal');
+        const capLines = doc.splitTextToSize(`Capitulação: ${capitulacao}`, LINHA_X1 - M);
+        doc.text(capLines, M, 367.3);
+
+        const yDesp = 403.8;
+        doc.setFont('helvetica', 'bold');
+        doc.text('Despacho da Autoridade', M, yDesp + 10);
+        drawLinha(yDesp + 16, false);
+        doc.setFont('helvetica', 'normal');
+        const despLines = doc.splitTextToSize(despacho, LINHA_X1 - M);
+        doc.text(despLines, M, yDesp + 35.3);
+
+        const yEnv = 517.1;
+        doc.setFont('helvetica', 'bold');
+        doc.text('Envolvido(s) na Ocorrência - Vítima', M, yEnv + 10);
+        drawLinha(yEnv + 16, false);
+
+        const yNome = yEnv + 35.2, yCpf = yEnv + 57.7, yCel = yEnv + 79.5;
+        doc.setFont('helvetica', 'bold');
+        doc.text('Nome', 30.5, yNome + 10);
+        doc.text('CPF:', 30.5, yCpf + 10);
+        doc.text('CELULAR:', 30.5, yCel + 10);
+
+        doc.setFont('helvetica', 'normal');
+        doc.text(vNomeRaw.toUpperCase(), 90.0, yNome + 10);
+        doc.text(vCpf, 90.0, yCpf + 10);
+        doc.text(vCel, 90.0, yCel + 10);
+
+        const imgBancoEl = document.getElementById('pvBouLogoBanco');
+        const bancoUrl = BANCOS_BOU[bancoNome] ? imageElementToDataURL(imgBancoEl) : null;
+        if (bancoUrl) {
+          addImageFitAspect(doc, bancoUrl, imgBancoEl, LINHA_X1 - 120, yNome - 4, 120, 44, 'right');
+        }
+
+        drawLinha(yCel + 52, false);
+
+        const yDin = yCel + 68;
+        doc.setFont('helvetica', 'bold');
+        doc.text('Dinâmica do fato', M, yDin);
+        drawLinha(yDin + 6, true);
+        doc.setFont('helvetica', 'normal');
+        const dinLines = doc.splitTextToSize(dinamica, LINHA_X1 - M);
+        doc.text(dinLines, M, yDin + 20);
+
+        const yProc = yDin + 20 + dinLines.length * 12 + 15;
+        doc.setFont('helvetica', 'bold');
+        doc.text('PROCEDIMENTO DE CANCELAMENTO IMEDIATO ATRAVÉS DE VALIDAÇÃO BIOMETRIA FACIAL', M, yProc);
+        drawLinha(yProc + 6, true);
+
+        const yDil = yProc + 48;
+        doc.text('Diligências Realizadas', M, yDil);
+        drawLinha(yDil + 6, true);
+
+        // Página 2
+        doc.addPage();
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text('Protocolo Administrativo nº: 048640-1023/2026', 40, 22);
+
+        const assUrl = imageElementToDataURL(document.getElementById('pvBouAssinatura'));
+        if (assUrl) {
+          try { doc.addImage(assUrl, 'PNG', (pageW - 180) / 2, 75, 180, 35); } catch (e) {}
+        }
+
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.8);
+        doc.line(pageW / 2 - 110, 120, pageW / 2 + 110, 120);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text(est.investigador, pageW / 2, 140, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.text(est.investigador_cargo, pageW / 2, 155, { align: 'center' });
+
+        const nomeBancoArq = bancoNome !== 'Sem Logo' ? bancoNome : 'Geral';
+        const fileName = `Boletim ${nomeBancoArq}.pdf`;
+        try {
+          const blob = doc.output('blob');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 2500);
+        } catch (e) {
+          doc.save(fileName);
+        }
+        showToast('PDF do Boletim baixado!');
+      } catch (e) {
+        showToast('⚠️ Erro ao baixar PDF: ' + (e && e.message ? e.message : e));
+      }
     }
 
     let ultimoCnpjConsultado = null;
@@ -4569,7 +5437,16 @@
       renderCadastralPreview();
       renderCertificadoPreview();
       renderAgendamentoPreview();
+      window.bouNumeroAuto = true;
+      atualizarNumeroBouAuto();
       renderBoletimPreview();
+      setInterval(() => {
+        const panelBou = document.getElementById('panel-boletim');
+        if (panelBou && !panelBou.classList.contains('hidden')) {
+          const elInicio = document.getElementById('pvBouInicio');
+          if (elInicio) elInicio.textContent = `Início do Registro: ${dataExtensoBrasil()}`;
+        }
+      }, 10000);
     });
   </script>
 </body>
