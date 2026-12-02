@@ -3150,37 +3150,43 @@
 
         const bx = 414, by = 374, bw = 1446, bh = 112;
         drawRoundedRectCanvas(flatCtx2, bx, by, bw, bh, 9);
-        flatCtx2.strokeStyle = '#dc0000';
-        flatCtx2.lineWidth = 2.4;
+        flatCtx2.fillStyle = 'rgba(254, 215, 215, 0.45)';
+        flatCtx2.fill();
+        flatCtx2.strokeStyle = 'rgba(220, 0, 0, 0.90)';
+        flatCtx2.lineWidth = 2.6;
         flatCtx2.stroke();
 
-        flatCtx2.fillStyle = '#dc0000';
+        flatCtx2.save();
+        flatCtx2.shadowColor = 'rgba(220, 0, 0, 0.45)';
+        flatCtx2.shadowBlur = 10;
+        flatCtx2.fillStyle = 'rgba(220, 0, 0, 0.96)';
         flatCtx2.beginPath();
         flatCtx2.moveTo(bx + 66, by + 20);
         flatCtx2.lineTo(bx + 106, by + 88);
         flatCtx2.lineTo(bx + 26, by + 88);
         flatCtx2.closePath();
         flatCtx2.fill();
+        flatCtx2.restore();
 
-        flatCtx2.fillStyle = '#ffffff';
+        flatCtx2.fillStyle = 'rgba(255, 255, 255, 0.98)';
         flatCtx2.font = '900 36px Inter, Arial, sans-serif';
         flatCtx2.textAlign = 'center';
         flatCtx2.fillText('!', bx + 66, by + 79);
         flatCtx2.textAlign = 'left';
 
-        flatCtx2.fillStyle = '#cc0000';
+        flatCtx2.fillStyle = 'rgba(185, 0, 0, 0.96)';
         flatCtx2.font = '800 29px Inter, Arial, sans-serif';
         flatCtx2.fillText((m2State.bannerTitulo || 'PENDÊNCIA DE ATUALIZAÇÃO CADASTRAL').toUpperCase(), bx + 128, by + 50);
 
-        flatCtx2.fillStyle = '#090d16';
+        flatCtx2.fillStyle = 'rgba(15, 23, 42, 0.94)';
         flatCtx2.font = '700 22px Inter, Arial, sans-serif';
         flatCtx2.fillText(m2State.bannerSubtitulo || 'Para manter seus dados atualizados, confirme ou atualize suas informações cadastrais.', bx + 128, by + 86);
 
         const btnW = 290, btnH = 64, btnX = bx + bw - btnW - 22, btnY = by + (bh - btnH) / 2;
         drawRoundedRectCanvas(flatCtx2, btnX, btnY, btnW, btnH, 8);
-        flatCtx2.fillStyle = '#dc0000';
+        flatCtx2.fillStyle = 'rgba(220, 0, 0, 0.96)';
         flatCtx2.fill();
-        flatCtx2.fillStyle = '#ffffff';
+        flatCtx2.fillStyle = 'rgba(248, 250, 252, 0.95)';
         flatCtx2.font = '800 22.5px Inter, Arial, sans-serif';
         flatCtx2.textAlign = 'center';
         flatCtx2.fillText(m2State.botaoSimular || 'Atualizar Cadastro >', btnX + btnW / 2, btnY + 40);
