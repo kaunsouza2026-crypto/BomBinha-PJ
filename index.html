@@ -202,14 +202,14 @@
 
     .watermark-grid {
       position: absolute;
-      inset: -20px;
+      inset: 0;
       pointer-events: none;
-      opacity: 0.065;
+      opacity: 0.085;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 44px;
+      justify-content: space-around;
+      padding: 18px 0;
       z-index: 1;
       user-select: none;
     }
@@ -1375,7 +1375,7 @@
 
           <div class="p-4 sm:p-6 bg-[#525659] overflow-x-auto">
             <div id="agendamentoSheet" class="a4-sheet">
-              <div class="border border-slate-600 p-4">
+              <div class="relative z-10 border border-slate-600 p-4">
                 <div class="flex items-center gap-4 border-b border-slate-600 pb-4 mb-4">
                   <img id="agLogoImg" alt="Logo" class="w-16 h-16 object-contain" onerror="handleAgLogoFallback(this)" />
                   <div id="agFallbackBox" style="display:none;" class="w-16 h-16 border border-slate-400 flex-col overflow-hidden shrink-0">
@@ -1555,6 +1555,7 @@
 
           <div id="bouSheetsWrap" class="p-4 sm:p-6 bg-[#525659] overflow-x-auto flex flex-col gap-6">
             <div id="bouSheet1" class="a4-sheet text-black">
+              <div class="relative z-10">
               <div class="flex items-center gap-4 pb-3">
                 <img id="pvBouLogoPolicia" crossorigin="anonymous" alt="Brasão Polícia" class="w-20 h-24 object-contain shrink-0" onerror="handleBouAssetFallback(this)" />
                 <div id="pvBouBrasaoFallback" style="display:none;" class="w-20 h-24 border border-slate-400 rounded flex-col items-center justify-center text-center p-1 shrink-0 text-[9px] font-bold text-slate-700">
@@ -1618,15 +1619,18 @@
 
               <div class="font-bold text-[11px] mb-1">Diligências Realizadas</div>
               <div class="border-t-2 border-black"></div>
+              </div>
             </div>
 
             <div id="bouSheet2" class="a4-sheet text-black !min-h-[340px]">
+              <div class="relative z-10">
               <div class="text-[11px] mb-10">Protocolo Administrativo nº: 048640-1023/2026</div>
               <div class="flex flex-col items-center justify-center mt-6">
                 <img id="pvBouAssinatura" crossorigin="anonymous" alt="Assinatura" class="h-12 object-contain mb-1" onerror="handleBouAssetFallback(this)" />
                 <div class="w-60 border-t border-black mb-2"></div>
                 <div id="pvBouInvestigador" class="font-bold text-[11px]">ANDRE RELVA SANTANA GANANÇA</div>
                 <div id="pvBouInvestigadorCargo" class="text-[9.5px] text-slate-700">Investigador Policial - 112.045-1</div>
+              </div>
               </div>
             </div>
           </div>
@@ -1758,11 +1762,10 @@
       if (tab === 'boletim') renderBoletimPreview();
     }
 
-    function buildCadWatermark(targetId = 'cadWatermarkLayer') {
-      const layer = document.getElementById(targetId);
+    function renderSingleWatermarkLayer(layer, rowsCount = 9) {
       if (!layer) return;
       layer.innerHTML = '';
-      for (let r = 0; r < 9; r++) {
+      for (let r = 0; r < rowsCount; r++) {
         const row = document.createElement('div');
         row.className = 'watermark-row' + (r % 2 === 1 ? ' shifted' : '');
         for (let c = 0; c < 6; c++) {
@@ -1782,6 +1785,22 @@
         }
         layer.appendChild(row);
       }
+    }
+
+    function buildCadWatermark(targetId = null) {
+      const allowed = ['cadWatermarkLayer', 'certWatermarkLayer'];
+      if (targetId) {
+        if (!allowed.includes(targetId)) return;
+        const specific = document.getElementById(targetId);
+        if (specific) {
+          renderSingleWatermarkLayer(specific, 9);
+        }
+        return;
+      }
+      allowed.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) renderSingleWatermarkLayer(el, 9);
+      });
     }
 
     function apenasNumeros(v) {
@@ -4180,6 +4199,89 @@
       showToast('PDF de Atualização Cadastral baixado!');
     }
 
+    function toggleCertModo(modo) {
+      const box = document.getElementById('certAutoBox');
+      if (box) box.style.display = modo === 'auto' ? 'flex' : 'none';
+    }
+
+    function processarFichaCertificado() {
+      const textoFicha = (document.getElementById('certFichaInput').value || '').replace(/\\/g, '/');
+      if (!textoFicha.trim()) {
+        showToast('Por favor, cole uma ficha na caixa de texto acima.');
+        return;
+      }
+      const dados = extrairDadosFichaComum(textoFicha);
+      const listaUsers = extrairListaUsuariosFicha(textoFicha);
+      document.getElementById('certRazao').value = dados.razao;
+      document.getElementById('certCnpj').value = dados.cnpj;
+      document.getElementById('certSituacao').value = dados.situacao;
+      document.getElementById('certCpfMaster').value = dados.cpfMaster;
+      document.getElementById('certUsuario').value = dados.usuario;
+      renderMultiUsuarioDocSelector('certificado', listaUsers);
+      renderCertificadoPreview();
+      showToast('Ficha lida para Certificado Digital!');
+    }
+
+    async function buscarCnpjParaCertificado() {
+      const cnpjVal = document.getElementById('certCnpj').value;
+      const d = await fetchCnpjAPI(cnpjVal);
+      if (!d) {
+        showToast('CNPJ inválido ou não encontrado.');
+        return;
+      }
+      if (d.razao_social) document.getElementById('certRazao').value = d.razao_social.toUpperCase();
+      document.getElementById('certCnpj').value = formatarCNPJ(d.cnpj || cnpjVal);
+      document.getElementById('certSituacao').value = (d.descricao_situacao_cadastral || 'ATIVA').toUpperCase();
+      renderCertificadoPreview();
+      showToast('Razão Social e CNPJ atualizados!');
+    }
+
+    function renderCertificadoPreview() {
+      const razaoVal = (document.getElementById('certRazao').value || '').trim();
+      const cnpjVal = (document.getElementById('certCnpj').value || '').trim();
+      const sitVal = (document.getElementById('certSituacao').value || '').trim();
+      const cpfVal = (document.getElementById('certCpfMaster').value || '').trim();
+      const userVal = (document.getElementById('certUsuario').value || '').trim();
+
+      const elRazao = document.getElementById('pvCertRazao');
+      const elCnpj = document.getElementById('pvCertCnpj');
+      const elSit = document.getElementById('pvCertSituacao');
+      if (elRazao) elRazao.textContent = razaoVal || 'NÃO IDENTIFICADO';
+      if (elCnpj) elCnpj.textContent = cnpjVal || '00.000.000/0000-00';
+      if (elSit) elSit.textContent = sitVal || 'ATIVA';
+
+      const cpfRow = document.getElementById('pvCertCpfRow');
+      const elCpf = document.getElementById('pvCertCpf');
+      const hasValidCpf = Boolean(cpfVal && !['-', '--', 'none', 'null', 'n/a', 'não informado', 'nao informado'].includes(cpfVal.toLowerCase()));
+      if (cpfRow) cpfRow.style.display = hasValidCpf ? '' : 'none';
+      if (elCpf) elCpf.textContent = hasValidCpf ? cpfVal : '';
+
+      const userRow = document.getElementById('pvCertUserRow');
+      const elUser = document.getElementById('pvCertUser');
+      const hasValidUser = isValidUsuarioValue(userVal);
+      if (userRow) userRow.style.display = hasValidUser ? '' : 'none';
+      if (elUser) elUser.textContent = hasValidUser ? userVal : '';
+
+      if (docUsuariosLista.certificado && docUsuariosLista.certificado.length >= 2) {
+        renderMultiUsuarioDocSelector('certificado', docUsuariosLista.certificado);
+      }
+
+      buildCadWatermark('certWatermarkLayer');
+    }
+
+    function limparCertificado() {
+      const fichaEl = document.getElementById('certFichaInput');
+      if (fichaEl) fichaEl.value = '';
+      document.getElementById('certRazao').value = '';
+      document.getElementById('certCnpj').value = '';
+      document.getElementById('certSituacao').value = 'ATIVA';
+      document.getElementById('certCpfMaster').value = '';
+      document.getElementById('certUsuario').value = '';
+      renderMultiUsuarioDocSelector('certificado', []);
+      renderCertificadoPreview();
+      showToast('Campos limpos!');
+    }
+
     function gerarPdfCertificadoJsPDF() {
       const razao = (document.getElementById('certRazao').value || '').trim();
       const cnpj = (document.getElementById('certCnpj').value || '').trim();
@@ -4842,6 +4944,7 @@
       document.getElementById('bouVitimaNome').value = '';
       document.getElementById('bouVitimaCpf').value = '';
       document.getElementById('bouVitimaCelular').value = '';
+      buildCadWatermark();
       renderBoletimPreview();
       showToast('Campos limpos!');
     }
