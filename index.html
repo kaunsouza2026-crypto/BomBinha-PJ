@@ -1043,9 +1043,9 @@
 
                 <p class="text-[#444444] mb-3.5 text-[11.5px] leading-[1.45]">Reforçamos que a não realização da atualização dentro do prazo estabelecido poderá acarretar restrições operacionais, incluindo limitações temporárias de acesso a determinados serviços bancários.</p>
                 <p class="text-[#444444] mb-3.5 text-[11.5px] leading-[1.45]">A atualização pode ser realizada diretamente pelo Bradesco Net Empresas, acessando o menu de Cadastro/Atualização Cadastral, ou mediante comparecimento à agência de relacionamento.</p>
-                <p class="text-[#444444] mb-8 text-[11.5px] leading-[1.45]">Em caso de dúvidas, recomenda-se entrar em contato com seu gerente de contas ou com a central de atendimento empresarial.</p>
+                <p class="text-[#444444] mb-7 text-[11.5px] leading-[1.45]">Em caso de dúvidas, recomenda-se entrar em contato com seu gerente de contas ou com a central de atendimento empresarial.</p>
 
-                <div class="flex items-center justify-center gap-10 pt-2">
+                <div class="flex items-center justify-center gap-10 mt-4 pt-3">
                   <div>
                     <img id="cadLogoRodapeImg" alt="FEBRABAN" class="h-14 w-auto max-w-[200px] object-contain" onerror="this.style.display='none'; document.getElementById('cadFallbackRodape').style.display='flex';" />
                     <div id="cadFallbackRodape" style="display:none;" class="items-center gap-2">
@@ -2913,10 +2913,10 @@
     };
 
     const DEFAULT_CORNERS2 = [
-      { x: -0.002, y: 0.162 },
-      { x: 1.089, y: 0.263 },
-      { x: 1.064, y: 1.181 },
-      { x: 0.025, y: 1.562 }
+      { x: 0.118, y: 0.188 },
+      { x: 0.948, y: 0.248 },
+      { x: 0.948, y: 0.882 },
+      { x: 0.118, y: 0.872 }
     ];
 
     const MONITOR2_STORAGE_KEY = 'terminal_mainframe_state_monitor2_v5';
@@ -3287,28 +3287,31 @@
         return;
       }
 
-      const bx = 414;
-      const bw = 1446;
+      const bx = 432;
+      const bw = 1416;
+      const inkTitle = 'rgba(18, 36, 82, 0.90)';
+      const inkLabel = 'rgba(28, 54, 118, 0.84)';
+      const inkValue = 'rgba(14, 26, 62, 0.92)';
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 32px Inter, Arial, sans-serif';
-      flatCtx2.fillText(`Cliente: ${cpfTxt || '-'}`, 528, 232);
-      flatCtx2.fillText((nomeEmp || '-').slice(0, 44), 528, 274);
+      flatCtx2.fillText(`Cliente: ${cpfTxt || '-'}`, 546, 232);
+      flatCtx2.fillText((nomeEmp || '-').slice(0, 42), 546, 274);
 
       const by = 372, bh = 114;
       drawRoundedRectCanvas(flatCtx2, bx, by, bw, bh, 9);
-      flatCtx2.fillStyle = '#e7f6ea';
+      flatCtx2.fillStyle = 'rgba(222, 240, 226, 0.78)';
       flatCtx2.fill();
-      flatCtx2.strokeStyle = '#2e7d32';
+      flatCtx2.strokeStyle = 'rgba(46, 125, 50, 0.75)';
       flatCtx2.lineWidth = 2.2;
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#15803d';
+      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.88)';
       flatCtx2.beginPath();
       flatCtx2.arc(bx + 66, by + 57, 36, 0, Math.PI * 2);
       flatCtx2.fill();
 
-      flatCtx2.strokeStyle = '#ffffff';
+      flatCtx2.strokeStyle = 'rgba(248, 250, 252, 0.94)';
       flatCtx2.lineWidth = 6.5;
       flatCtx2.lineCap = 'round';
       flatCtx2.lineJoin = 'round';
@@ -3318,19 +3321,19 @@
       flatCtx2.lineTo(bx + 83, by + 45);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#091f11';
+      flatCtx2.fillStyle = 'rgba(14, 38, 22, 0.90)';
       flatCtx2.font = '800 30px Inter, Arial, sans-serif';
       flatCtx2.fillText(m2State.bannerTitulo || 'Pré-Aprovação do Pronampe', bx + 120, by + 51);
 
-      flatCtx2.fillStyle = '#090d16';
+      flatCtx2.fillStyle = 'rgba(18, 24, 38, 0.86)';
       flatCtx2.font = '700 21.5px Inter, Arial, sans-serif';
       flatCtx2.fillText(m2State.bannerSubtitulo || 'Sua empresa foi pré-aprovada para contratação do Pronampe, conforme as condições abaixo.', bx + 120, by + 87);
 
       const btnW = 290, btnH = 64, btnX = bx + bw - btnW - 22, btnY = by + (bh - btnH) / 2;
       drawRoundedRectCanvas(flatCtx2, btnX, btnY, btnW, btnH, 8);
-      flatCtx2.fillStyle = '#15803d';
+      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.88)';
       flatCtx2.fill();
-      flatCtx2.fillStyle = '#ffffff';
+      flatCtx2.fillStyle = 'rgba(248, 250, 252, 0.95)';
       flatCtx2.font = '800 22.5px Inter, Arial, sans-serif';
       flatCtx2.textAlign = 'center';
       flatCtx2.fillText(m2State.botaoSimular || 'Simular Contratação >', btnX + btnW / 2, btnY + 40);
@@ -3338,24 +3341,24 @@
 
       const c1y = 502, c1h = 208;
       drawRoundedRectCanvas(flatCtx2, bx, c1y, bw, c1h, 9);
-      flatCtx2.strokeStyle = '#64748b';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.72)';
       flatCtx2.lineWidth = 2;
       flatCtx2.stroke();
 
       flatCtx2.save();
       drawRoundedRectCanvas(flatCtx2, bx, c1y, bw, c1h, 9);
       flatCtx2.clip();
-      flatCtx2.fillStyle = '#e2e8f0';
+      flatCtx2.fillStyle = 'rgba(218, 226, 236, 0.78)';
       flatCtx2.fillRect(bx, c1y, bw, 50);
-      flatCtx2.fillStyle = '#dc0000';
+      flatCtx2.fillStyle = 'rgba(204, 15, 38, 0.86)';
       flatCtx2.fillRect(bx, c1y, 9, 50);
       flatCtx2.restore();
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 25.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Dados da Empresa', bx + 22, c1y + 35);
 
-      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.85)';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.68)';
       flatCtx2.lineWidth = 1.6;
       flatCtx2.beginPath();
       flatCtx2.moveTo(bx + 18, c1y + 102);
@@ -3366,13 +3369,13 @@
       flatCtx2.lineTo(bx + 762, c1y + 198);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Nome Empresarial:', bx + 22, c1y + 86);
       flatCtx2.fillText('CNPJ:', bx + 22, c1y + 138);
       flatCtx2.fillText('Conta:', bx + 22, c1y + 189);
 
-      flatCtx2.fillStyle = '#061542';
+      flatCtx2.fillStyle = inkValue;
       flatCtx2.font = '800 23.5px Inter, Arial, sans-serif';
       flatCtx2.fillText((nomeEmp || '-').slice(0, 27), 676, c1y + 86);
       flatCtx2.fillText(cnpjTxt || '-', 676, c1y + 138);
@@ -3381,22 +3384,22 @@
       flatCtx2.fillText(ctVal, 676, c1y + 189);
       const afterCtX = 676 + flatCtx2.measureText(ctVal).width + 16;
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       const agLbl = '|  Agência: ';
       flatCtx2.fillText(agLbl, afterCtX, c1y + 189);
 
-      flatCtx2.fillStyle = '#061542';
+      flatCtx2.fillStyle = inkValue;
       flatCtx2.font = '800 23.5px Inter, Arial, sans-serif';
       flatCtx2.fillText(agTxt || '-', afterCtX + flatCtx2.measureText(agLbl).width, c1y + 189);
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Nome do Responsável:', bx + 782, c1y + 86);
       flatCtx2.fillText('CPF Master:', bx + 782, c1y + 138);
       if (usrTxt) flatCtx2.fillText('Usuário:', bx + 782, c1y + 189);
 
-      flatCtx2.fillStyle = '#061542';
+      flatCtx2.fillStyle = inkValue;
       flatCtx2.font = '800 23.5px Inter, Arial, sans-serif';
       flatCtx2.fillText((nomeResp || '-').slice(0, 23), 1478, c1y + 86);
       flatCtx2.fillText(cpfTxt || '-', 1478, c1y + 138);
@@ -3404,24 +3407,24 @@
 
       const c2y = 726, c2h = 170;
       drawRoundedRectCanvas(flatCtx2, bx, c2y, bw, c2h, 9);
-      flatCtx2.strokeStyle = '#64748b';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.72)';
       flatCtx2.lineWidth = 2;
       flatCtx2.stroke();
 
       flatCtx2.save();
       drawRoundedRectCanvas(flatCtx2, bx, c2y, bw, c2h, 9);
       flatCtx2.clip();
-      flatCtx2.fillStyle = '#e2e8f0';
+      flatCtx2.fillStyle = 'rgba(218, 226, 236, 0.78)';
       flatCtx2.fillRect(bx, c2y, bw, 50);
-      flatCtx2.fillStyle = '#dc0000';
+      flatCtx2.fillStyle = 'rgba(204, 15, 38, 0.86)';
       flatCtx2.fillRect(bx, c2y, 9, 50);
       flatCtx2.restore();
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 25.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Informações do Pronampe', bx + 22, c2y + 35);
 
-      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.85)';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.68)';
       flatCtx2.lineWidth = 1.6;
       flatCtx2.beginPath();
       flatCtx2.moveTo(bx + 18, c2y + 108);
@@ -3430,7 +3433,7 @@
       flatCtx2.lineTo(bx + 762, c2y + 160);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#153282';
+      flatCtx2.fillStyle = inkLabel;
       flatCtx2.font = '700 22.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Status da Proposta:', bx + 22, c2y + 90);
       flatCtx2.fillText('Valor Pré-Aprovado:', bx + 22, c2y + 146);
@@ -3439,12 +3442,12 @@
 
       const statusTxt = (m2State.statusProposta || 'Pré-Aprovada').trim();
       const isStatusAlert = ['Pendente', 'Em Análise'].includes(statusTxt);
-      flatCtx2.fillStyle = isStatusAlert ? '#d97706' : '#15803d';
+      flatCtx2.fillStyle = isStatusAlert ? 'rgba(217, 119, 6, 0.88)' : 'rgba(21, 128, 61, 0.88)';
       flatCtx2.beginPath();
       flatCtx2.arc(694, c2y + 82, 15, 0, Math.PI * 2);
       flatCtx2.fill();
 
-      flatCtx2.strokeStyle = '#ffffff';
+      flatCtx2.strokeStyle = 'rgba(248, 250, 252, 0.94)';
       flatCtx2.lineWidth = 3.2;
       flatCtx2.beginPath();
       flatCtx2.moveTo(686, c2y + 82);
@@ -3452,27 +3455,27 @@
       flatCtx2.lineTo(703, c2y + 76);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = isStatusAlert ? '#b45309' : '#15803d';
+      flatCtx2.fillStyle = isStatusAlert ? 'rgba(180, 83, 9, 0.90)' : 'rgba(21, 128, 61, 0.90)';
       flatCtx2.font = '800 24px Inter, Arial, sans-serif';
       flatCtx2.fillText(statusTxt, 718, c2y + 90);
 
       const valorTxt = (m2State.valorPreAprovado || '').trim();
       if (valorTxt) {
-        flatCtx2.fillStyle = '#061542';
+        flatCtx2.fillStyle = inkValue;
         flatCtx2.font = '800 26px Inter, Arial, sans-serif';
         flatCtx2.fillText(valorTxt, 676, c2y + 146);
       }
 
       const prazoTxt = (m2State.prazoMaximo || '').trim();
       if (prazoTxt) {
-        flatCtx2.fillStyle = '#061542';
+        flatCtx2.fillStyle = inkValue;
         flatCtx2.font = '800 24.5px Inter, Arial, sans-serif';
         flatCtx2.fillText(prazoTxt, 1478, c2y + 90);
       }
 
       const taxaTxt = (m2State.taxaJuros || '').trim();
       if (taxaTxt) {
-        flatCtx2.fillStyle = '#061542';
+        flatCtx2.fillStyle = inkValue;
         flatCtx2.font = '800 24.5px Inter, Arial, sans-serif';
         flatCtx2.fillText(taxaTxt, 1478, c2y + 146);
       }
@@ -3480,11 +3483,11 @@
       const c3y = 910;
       const c3h = m2DetalhesAberto ? 108 : 56;
       drawRoundedRectCanvas(flatCtx2, bx, c3y, bw, c3h, 9);
-      flatCtx2.strokeStyle = '#64748b';
+      flatCtx2.strokeStyle = 'rgba(100, 116, 139, 0.72)';
       flatCtx2.lineWidth = 2;
       flatCtx2.stroke();
 
-      flatCtx2.strokeStyle = '#071b52';
+      flatCtx2.strokeStyle = inkTitle;
       flatCtx2.lineWidth = 3.2;
       flatCtx2.lineCap = 'round';
       flatCtx2.lineJoin = 'round';
@@ -3500,7 +3503,7 @@
       }
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = '#071b52';
+      flatCtx2.fillStyle = inkTitle;
       flatCtx2.font = '800 24.5px Inter, Arial, sans-serif';
       flatCtx2.fillText('Detalhes de Simulação', bx + 56, c3y + 37);
 
@@ -3526,7 +3529,8 @@
       renderFlatPronampeOverlay();
       const pts = corners2.map(c => ({ x: c.x * CANVAS2_W, y: c.y * CANVAS2_H }));
       outCtx2.save();
-      outCtx2.globalAlpha = 0.98;
+      outCtx2.globalAlpha = 0.90;
+      outCtx2.filter = 'blur(0.28px)';
       outCtx2.imageSmoothingEnabled = true;
       outCtx2.imageSmoothingQuality = 'high';
       drawPerspectiveOverlay(outCtx2, flatCanvas2, pts, 32, 24);
@@ -4206,7 +4210,7 @@
         y += lines.length * 13.5 + 14;
       });
 
-      y += 18;
+      y += 24;
       addImageFitAspect(doc, rodapeDataUrl, rodapeEl, 140, y + 18, 150, 56, 'right');
       addImageFitAspect(doc, qrDataUrl, qrEl, 308, y, 86, 86, 'center');
 
