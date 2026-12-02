@@ -2913,10 +2913,10 @@
     };
 
     const DEFAULT_CORNERS2 = [
-      { x: 0.118, y: 0.188 },
-      { x: 0.948, y: 0.248 },
-      { x: 0.948, y: 0.882 },
-      { x: 0.118, y: 0.872 }
+      { x: 0.132, y: 0.305 },
+      { x: 0.915, y: 0.342 },
+      { x: 0.915, y: 0.865 },
+      { x: 0.132, y: 0.845 }
     ];
 
     const MONITOR2_STORAGE_KEY = 'terminal_mainframe_state_monitor2_v5';
@@ -3123,6 +3123,9 @@
     function renderFlatPronampeOverlay() {
       flatCtx2.clearRect(0, 0, CANVAS2_W, CANVAS2_H);
       flatCtx2.save();
+      flatCtx2.translate(0, 120);
+      flatCtx2.scale(1.16, 1.18);
+      flatCtx2.translate(-160, -195);
       flatCtx2.textBaseline = 'alphabetic';
 
       const nomeEmp = (m2State.nomeEmpresarial || '').trim().toUpperCase();
@@ -3148,8 +3151,6 @@
 
         const bx = 414, by = 374, bw = 1446, bh = 112;
         drawRoundedRectCanvas(flatCtx2, bx, by, bw, bh, 9);
-        flatCtx2.fillStyle = '#fde2e4';
-        flatCtx2.fill();
         flatCtx2.strokeStyle = '#dc0000';
         flatCtx2.lineWidth = 2.4;
         flatCtx2.stroke();
@@ -3195,9 +3196,7 @@
         flatCtx2.save();
         drawRoundedRectCanvas(flatCtx2, bx, c1y, bw, c1h, 9);
         flatCtx2.clip();
-        flatCtx2.fillStyle = '#e2e8f0';
-        flatCtx2.fillRect(bx, c1y, bw, 52);
-        flatCtx2.fillStyle = '#dc0000';
+        flatCtx2.fillStyle = 'rgba(220, 0, 0, 0.85)';
         flatCtx2.fillRect(bx, c1y, 9, 52);
         flatCtx2.restore();
 
@@ -3260,9 +3259,7 @@
         flatCtx2.save();
         drawRoundedRectCanvas(flatCtx2, bx, c2y, bw, c2h, 9);
         flatCtx2.clip();
-        flatCtx2.fillStyle = '#e2e8f0';
-        flatCtx2.fillRect(bx, c2y, bw, 52);
-        flatCtx2.fillStyle = '#dc0000';
+        flatCtx2.fillStyle = 'rgba(220, 0, 0, 0.85)';
         flatCtx2.fillRect(bx, c2y, 9, 52);
         flatCtx2.restore();
 
@@ -3300,8 +3297,6 @@
 
       const by = 372, bh = 114;
       drawRoundedRectCanvas(flatCtx2, bx, by, bw, bh, 9);
-      flatCtx2.fillStyle = 'rgba(222, 240, 226, 0.78)';
-      flatCtx2.fill();
       flatCtx2.strokeStyle = 'rgba(46, 125, 50, 0.75)';
       flatCtx2.lineWidth = 2.2;
       flatCtx2.stroke();
@@ -3348,8 +3343,6 @@
       flatCtx2.save();
       drawRoundedRectCanvas(flatCtx2, bx, c1y, bw, c1h, 9);
       flatCtx2.clip();
-      flatCtx2.fillStyle = 'rgba(218, 226, 236, 0.78)';
-      flatCtx2.fillRect(bx, c1y, bw, 50);
       flatCtx2.fillStyle = 'rgba(204, 15, 38, 0.86)';
       flatCtx2.fillRect(bx, c1y, 9, 50);
       flatCtx2.restore();
@@ -3414,8 +3407,6 @@
       flatCtx2.save();
       drawRoundedRectCanvas(flatCtx2, bx, c2y, bw, c2h, 9);
       flatCtx2.clip();
-      flatCtx2.fillStyle = 'rgba(218, 226, 236, 0.78)';
-      flatCtx2.fillRect(bx, c2y, bw, 50);
       flatCtx2.fillStyle = 'rgba(204, 15, 38, 0.86)';
       flatCtx2.fillRect(bx, c2y, 9, 50);
       flatCtx2.restore();
