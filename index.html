@@ -2913,10 +2913,10 @@
     };
 
     const DEFAULT_CORNERS2 = [
-      { x: 0.145, y: 0.255 },
-      { x: 0.945, y: 0.305 },
-      { x: 0.945, y: 0.915 },
-      { x: 0.145, y: 0.895 }
+      { x: 0.266, y: 0.214 },
+      { x: 0.954, y: 0.258 },
+      { x: 0.907, y: 0.985 },
+      { x: 0.268, y: 1.015 }
     ];
 
     const MONITOR2_STORAGE_KEY = 'terminal_mainframe_state_monitor2_v5';
@@ -3296,16 +3296,20 @@
 
       const by = 372, bh = 114;
       drawRoundedRectCanvas(flatCtx2, bx, by, bw, bh, 9);
-      flatCtx2.strokeStyle = 'rgba(46, 125, 50, 0.75)';
-      flatCtx2.lineWidth = 2.2;
+      flatCtx2.strokeStyle = 'rgba(22, 163, 74, 0.92)';
+      flatCtx2.lineWidth = 2.6;
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.88)';
+      flatCtx2.save();
+      flatCtx2.shadowColor = 'rgba(22, 163, 74, 0.45)';
+      flatCtx2.shadowBlur = 10;
+      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.96)';
       flatCtx2.beginPath();
       flatCtx2.arc(bx + 66, by + 57, 36, 0, Math.PI * 2);
       flatCtx2.fill();
+      flatCtx2.restore();
 
-      flatCtx2.strokeStyle = 'rgba(248, 250, 252, 0.94)';
+      flatCtx2.strokeStyle = 'rgba(255, 255, 255, 0.98)';
       flatCtx2.lineWidth = 6.5;
       flatCtx2.lineCap = 'round';
       flatCtx2.lineJoin = 'round';
@@ -3315,17 +3319,17 @@
       flatCtx2.lineTo(bx + 83, by + 45);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = 'rgba(14, 38, 22, 0.90)';
+      flatCtx2.fillStyle = 'rgba(12, 42, 22, 0.96)';
       flatCtx2.font = '800 30px Inter, Arial, sans-serif';
       flatCtx2.fillText(m2State.bannerTitulo || 'Pré-Aprovação do Pronampe', bx + 120, by + 51);
 
-      flatCtx2.fillStyle = 'rgba(18, 24, 38, 0.86)';
+      flatCtx2.fillStyle = 'rgba(15, 23, 42, 0.92)';
       flatCtx2.font = '700 21.5px Inter, Arial, sans-serif';
       flatCtx2.fillText(m2State.bannerSubtitulo || 'Sua empresa foi pré-aprovada para contratação do Pronampe, conforme as condições abaixo.', bx + 120, by + 87);
 
       const btnW = 290, btnH = 64, btnX = bx + bw - btnW - 22, btnY = by + (bh - btnH) / 2;
       drawRoundedRectCanvas(flatCtx2, btnX, btnY, btnW, btnH, 8);
-      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.88)';
+      flatCtx2.fillStyle = 'rgba(21, 128, 61, 0.96)';
       flatCtx2.fill();
       flatCtx2.fillStyle = 'rgba(248, 250, 252, 0.95)';
       flatCtx2.font = '800 22.5px Inter, Arial, sans-serif';
@@ -3432,12 +3436,12 @@
 
       const statusTxt = (m2State.statusProposta || 'Pré-Aprovada').trim();
       const isStatusAlert = ['Pendente', 'Em Análise'].includes(statusTxt);
-      flatCtx2.fillStyle = isStatusAlert ? 'rgba(217, 119, 6, 0.88)' : 'rgba(21, 128, 61, 0.88)';
+      flatCtx2.fillStyle = isStatusAlert ? 'rgba(217, 119, 6, 0.94)' : 'rgba(21, 128, 61, 0.96)';
       flatCtx2.beginPath();
       flatCtx2.arc(694, c2y + 82, 15, 0, Math.PI * 2);
       flatCtx2.fill();
 
-      flatCtx2.strokeStyle = 'rgba(248, 250, 252, 0.94)';
+      flatCtx2.strokeStyle = 'rgba(255, 255, 255, 0.98)';
       flatCtx2.lineWidth = 3.2;
       flatCtx2.beginPath();
       flatCtx2.moveTo(686, c2y + 82);
@@ -3445,7 +3449,7 @@
       flatCtx2.lineTo(703, c2y + 76);
       flatCtx2.stroke();
 
-      flatCtx2.fillStyle = isStatusAlert ? 'rgba(180, 83, 9, 0.90)' : 'rgba(21, 128, 61, 0.90)';
+      flatCtx2.fillStyle = isStatusAlert ? 'rgba(180, 83, 9, 0.94)' : 'rgba(20, 120, 56, 0.96)';
       flatCtx2.font = '800 24px Inter, Arial, sans-serif';
       flatCtx2.fillText(statusTxt, 718, c2y + 90);
 
@@ -3519,8 +3523,8 @@
       renderFlatPronampeOverlay();
       const pts = corners2.map(c => ({ x: c.x * CANVAS2_W, y: c.y * CANVAS2_H }));
       outCtx2.save();
-      outCtx2.globalAlpha = 0.90;
-      outCtx2.filter = 'blur(0.28px)';
+      outCtx2.globalAlpha = 0.95;
+      outCtx2.filter = 'blur(0.2px)';
       outCtx2.imageSmoothingEnabled = true;
       outCtx2.imageSmoothingQuality = 'high';
       drawPerspectiveOverlay(outCtx2, flatCanvas2, pts, 32, 24);
