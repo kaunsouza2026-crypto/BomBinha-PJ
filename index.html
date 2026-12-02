@@ -2913,10 +2913,10 @@
     };
 
     const DEFAULT_CORNERS2 = [
-      { x: 0.132, y: 0.305 },
-      { x: 0.915, y: 0.342 },
-      { x: 0.915, y: 0.865 },
-      { x: 0.132, y: 0.845 }
+      { x: 0.145, y: 0.255 },
+      { x: 0.945, y: 0.305 },
+      { x: 0.945, y: 0.915 },
+      { x: 0.145, y: 0.895 }
     ];
 
     const MONITOR2_STORAGE_KEY = 'terminal_mainframe_state_monitor2_v5';
@@ -3123,9 +3123,8 @@
     function renderFlatPronampeOverlay() {
       flatCtx2.clearRect(0, 0, CANVAS2_W, CANVAS2_H);
       flatCtx2.save();
-      flatCtx2.translate(0, 120);
-      flatCtx2.scale(1.16, 1.18);
-      flatCtx2.translate(-160, -195);
+      flatCtx2.scale(1.88, 1.92);
+      flatCtx2.translate(-415, -195);
       flatCtx2.textBaseline = 'alphabetic';
 
       const nomeEmp = (m2State.nomeEmpresarial || '').trim().toUpperCase();
