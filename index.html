@@ -4889,8 +4889,29 @@
 
     function dataExtensoBrasil() {
       const dt = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${pad(dt.getDate())} de ${MESES_PT[dt.getMonth() + 1]} de ${dt.getFullYear()} - ${DIAS_PT[dt.getDay()]} às ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+      const fmt = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        weekday: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      const parts = Object.fromEntries(
+        fmt.formatToParts(dt)
+          .filter(p => p.type !== 'literal')
+          .map(p => [p.type, p.value])
+      );
+      const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+      const dia = parts.day || String(dt.getDate()).padStart(2, '0');
+      const mes = cap(parts.month || MESES_PT[dt.getMonth() + 1]);
+      const ano = parts.year || String(dt.getFullYear());
+      const semana = cap(parts.weekday || DIAS_PT[dt.getDay()]);
+      const hora = parts.hour || String(dt.getHours()).padStart(2, '0');
+      const min = parts.minute || String(dt.getMinutes()).padStart(2, '0');
+      return `${dia} de ${mes} de ${ano} - ${semana} às ${hora}:${min}`;
     }
 
     function buildDinamicaBou(bancoNome, tipoOcorrencia) {
@@ -4925,6 +4946,8 @@
       document.getElementById('pvBouVitimaNome').textContent = (document.getElementById('bouVitimaNome').value || '').trim().toUpperCase() || 'NÃO INFORMADO';
       document.getElementById('pvBouVitimaCpf').textContent = formatarCPF(document.getElementById('bouVitimaCpf').value || '') || '000.000.000-00';
       document.getElementById('pvBouVitimaCelular').textContent = formatarTelefone(document.getElementById('bouVitimaCelular').value || '') || '(00) 00000-0000';
+      const elInicio = document.getElementById('pvBouInicio');
+      if (elInicio) elInicio.textContent = `Início do Registro: ${dataExtensoBrasil()}`;
       document.getElementById('pvBouInvestigador').textContent = est.investigador;
       document.getElementById('pvBouInvestigadorCargo').textContent = est.investigador_cargo;
 
@@ -5414,9 +5437,12 @@
       atualizarNumeroBouAuto();
       renderBoletimPreview();
       setInterval(() => {
-        if (window.bouNumeroAuto === false) return;
-        if (atualizarNumeroBouAuto()) renderBoletimPreview();
-      }, 1000);
+        const panelBou = document.getElementById('panel-boletim');
+        if (panelBou && !panelBou.classList.contains('hidden')) {
+          const elInicio = document.getElementById('pvBouInicio');
+          if (elInicio) elInicio.textContent = `Início do Registro: ${dataExtensoBrasil()}`;
+        }
+      }, 10000);
     });
   </script>
 </body>
